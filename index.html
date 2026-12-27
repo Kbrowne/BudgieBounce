@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Budgie Bounce: Millet Quest</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -64,19 +64,22 @@
     </div>
 
     <!-- Mobile Touch Controls -->
-    <div id="touch-controls" class="fixed bottom-4 left-0 right-0 px-4 flex items-end justify-between z-20 pointer-events-none md:hidden">
-      <div class="flex gap-2.5 pointer-events-auto">
-        <button id="btn-left" class="touch-btn w-14 h-14 rounded-2xl text-2xl font-bold flex items-center justify-center">◀</button>
-        <button id="btn-right" class="touch-btn w-14 h-14 rounded-2xl text-2xl font-bold flex items-center justify-center">▶</button>
+    <div id="touch-controls" class="fixed bottom-4 left-0 right-0 px-4 items-end justify-between z-20 pointer-events-none">
+      <div id="joystick-zone" class="joystick-base pointer-events-auto" role="application" aria-label="Movement Joystick">
+        <span class="joystick-dir joystick-up" aria-hidden="true">▲</span>
+        <span class="joystick-dir joystick-down" aria-hidden="true">▼</span>
+        <span class="joystick-dir joystick-left" aria-hidden="true">◀</span>
+        <span class="joystick-dir joystick-right" aria-hidden="true">▶</span>
+        <div id="joystick-knob" class="joystick-knob"></div>
       </div>
       <div class="flex gap-2.5 pointer-events-auto">
-        <button id="btn-jump" class="touch-btn w-20 h-20 rounded-full text-sm font-bold flex items-center justify-center">JUMP</button>
+        <button id="btn-jump" class="touch-btn w-20 h-20 rounded-full text-sm font-bold flex items-center justify-center" aria-label="Jump">JUMP</button>
       </div>
     </div>
 
     <!-- Start Overlay -->
     <div id="start-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-[#2b2118]/55 backdrop-blur-xs">
-      <div class="bg-[#fff8e7] border-4 border-[#59330a] rounded-3xl p-6 sm:p-8 max-w-xl w-full text-center shadow-2xl">
+      <div class="bg-[#fff8e7] border-4 border-[#59330a] rounded-3xl p-6 sm:p-8 max-w-xl w-full text-center shadow-2xl max-h-[92dvh] overflow-y-auto">
         <div class="flex justify-center mb-3">
           <canvas id="budgie-preview" width="130" height="90" class="w-[130px] h-[90px]"></canvas>
         </div>

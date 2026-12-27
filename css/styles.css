@@ -20,6 +20,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,6 +59,84 @@ canvas {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(89, 51, 10, 0.75);
   background: rgba(255, 227, 115, 0.92);
+}
+
+.joystick-base {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  background: rgba(255, 248, 225, 0.72);
+  border: 2.5px solid #59330a;
+  box-shadow: 0 4px 0 rgba(89, 51, 10, 0.75), inset 0 2px 8px rgba(89, 51, 10, 0.16);
+  backdrop-filter: blur(4px);
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-dir {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(89, 51, 10, 0.38);
+  pointer-events: none;
+}
+
+.joystick-up { top: 8px; left: 50%; transform: translateX(-50%); }
+.joystick-down { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.joystick-left { left: 9px; top: 50%; transform: translateY(-50%); }
+.joystick-right { right: 9px; top: 50%; transform: translateY(-50%); }
+
+.joystick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffe373 0%, #f5b727 100%);
+  border: 2.5px solid #59330a;
+  box-shadow: 0 3px 0 rgba(89, 51, 10, 0.8), 0 4px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  transition: transform 0.12s ease-out;
+}
+
+.joystick-knob.dragging {
+  transition: none;
+  background: linear-gradient(180deg, #ffeb8a 0%, #f8c43a 100%);
+}
+
+#touch-controls {
+  display: none;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (hover: none) and (pointer: coarse),
+       (any-pointer: coarse) and (max-width: 1024px),
+       (max-width: 767px),
+       (max-height: 520px) and (any-pointer: coarse) {
+  #touch-controls {
+    display: flex;
+  }
+}
+
+body.touch-device #touch-controls {
+  display: flex;
+}
+
+@media (max-height: 480px) {
+  #touch-controls {
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
+  .joystick-base {
+    width: 98px;
+    height: 98px;
+  }
+  .joystick-knob {
+    width: 42px;
+    height: 42px;
+  }
 }
 
 #fall-warning {

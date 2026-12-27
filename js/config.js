@@ -15,8 +15,8 @@ let DPR = 1;
 
 function resizeCanvas() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const w = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
   canvas.width = Math.floor(w * DPR);
   canvas.height = Math.floor(h * DPR);
   canvas.style.width = w + 'px';
@@ -28,3 +28,7 @@ function resizeCanvas() {
   VIEW_W = w / scale;
 }
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvas);
+}

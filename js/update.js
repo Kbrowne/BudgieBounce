@@ -124,7 +124,7 @@ function update(dt) {
       player.grounded = false;
       player.flying = false;
       player.peakY = player.y;
-      const climbDir = (keys.down ? 1 : 0) - (keys.jump ? 1 : 0);
+      const climbDir = (keys.down ? 1 : 0) - ((keys.jump || keys.up) ? 1 : 0);
       player.vy = climbDir * 155;
       player.y += player.vy * dt;
       if (climbDir !== 0) {
@@ -140,7 +140,7 @@ function update(dt) {
         player.vy = 0;
       }
     }
-  } else if ((keys.jump || keys.down) && player.cordCooldown <= 0 && moveDir === 0) {
+  } else if ((keys.jump || keys.up || keys.down) && player.cordCooldown <= 0 && moveDir === 0) {
     for (const cord of blindCords) {
       if (Math.abs(pcxCheck - cord.x) < 24 && player.y + player.h > cord.topY && player.y < cord.bottomY - 6) {
         player.climbing = true;
