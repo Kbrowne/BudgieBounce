@@ -178,37 +178,40 @@ function drawBudgie(c, cx, cy, facing, state, wingPhase, runPhase, flying, santa
     c.stroke();
     c.restore();
   } else if (lunarHat) {
+    // Traditional Korean Seollal Bokgeon (복건) silk cap with gold trim & trailing ribbons
     c.save();
     c.translate(6.5, -19.5);
     c.rotate(-0.14);
-    // Crimson silk cap dome
-    c.fillStyle = '#dc2626';
-    c.strokeStyle = '#7f1d1d';
+    // Deep royal-indigo silk hood with pleated back tail
+    c.fillStyle = '#1e3a5f';
+    c.strokeStyle = '#0f172a';
     c.lineWidth = 1.5;
     c.beginPath();
-    c.arc(0, 1.5, 8.5, Math.PI, Math.PI * 2);
+    c.moveTo(-10, 2);
+    c.quadraticCurveTo(-7, -11, 2, -9.5);
+    c.quadraticCurveTo(9, -8, 8.5, 2);
     c.closePath();
     c.fill();
     c.stroke();
-    // Gold embroidered rim band
-    c.fillStyle = '#facc15';
-    c.strokeStyle = '#a16207';
-    c.lineWidth = 1.2;
+    // Gold-leaf Seollal forehead band & auspicious coral gem
+    c.fillStyle = '#eab308';
+    c.fillRect(-8.5, -1, 17, 3.2);
+    c.fillStyle = '#dc2626';
     c.beginPath();
-    c.roundRect(-9.2, -1.2, 18.4, 4, 2);
+    c.arc(2.5, -4, 2.2, 0, Math.PI * 2);
     c.fill();
-    c.stroke();
-    // Golden crown bead on top & playful red silk tassel trailing back
-    c.fillStyle = '#fde047';
-    c.beginPath();
-    c.arc(0, -7.2, 2.6, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
+    // Flowing jade & crimson silk ties trailing behind
     c.strokeStyle = '#dc2626';
     c.lineWidth = 2;
     c.beginPath();
-    c.moveTo(-2, -7);
-    c.quadraticCurveTo(-9, -8, -12, -2);
+    c.moveTo(-9, 0.5);
+    c.quadraticCurveTo(-15, 3, -17, 7);
+    c.stroke();
+    c.strokeStyle = '#10b981';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(-8.5, -1.5);
+    c.quadraticCurveTo(-14, -1, -16, 3);
     c.stroke();
     c.restore();
   }

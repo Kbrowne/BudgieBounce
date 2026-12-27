@@ -11,6 +11,7 @@ function update(dt) {
 
   // Update pleated window blind middle rails (oscillating or weight-drop)
   for (const rail of blindRails) {
+    if (!rail) continue;
     rail.prevY = rail.y;
     if (rail.mode === 'drop') {
       if (game.state === 'playing' && player.grounded && player.ridingRail === rail && rail.y < rail.maxY) {
@@ -275,6 +276,7 @@ function update(dt) {
     // Moving pleated window blind floating middle rails
     if (!player.grounded) {
       for (const rail of blindRails) {
+        if (!rail) continue;
         const overlapX = player.x + player.w > rail.x + 4 && player.x < rail.x + rail.w - 4;
         if (!overlapX) continue;
         const railThreshold = Math.max(rail.prevY, rail.y) + 14;

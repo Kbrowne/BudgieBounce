@@ -19,18 +19,66 @@ function drawPlatform(p, isChristmas, isLunar = false) {
     ctx.fillStyle = '#c48647';
     ctx.fillRect(p.x, p.y, p.w, 6);
   } else if (p.type === 'door_frame') {
-    ctx.fillStyle = '#4a3d33';
-    ctx.fillRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
-    ctx.strokeStyle = '#fff9f0';
-    ctx.lineWidth = 14;
-    ctx.strokeRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
-    ctx.fillStyle = '#f3eadb';
-    ctx.strokeStyle = '#b59d7a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 4);
-    ctx.fill();
-    ctx.stroke();
+    if (isLunar) {
+      // Hanok dark-pine doorway with traditional changhoji lattice sliding door & hanging norigae!
+      ctx.fillStyle = '#5c3b20';
+      ctx.fillRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
+      // Warm glowing translucent hanji door panels
+      ctx.fillStyle = '#faf3e0';
+      ctx.fillRect(p.x + 22, p.y + p.h + 10, p.w - 44, p.height - p.h - 24);
+      // Traditional Korean wooden lattice muntins (살)
+      ctx.strokeStyle = '#6b4226';
+      ctx.lineWidth = 2.2;
+      const dx = p.x + 22;
+      const dy = p.y + p.h + 10;
+      const dw = p.w - 44;
+      const dh = p.height - p.h - 24;
+      ctx.strokeRect(dx, dy, dw, dh);
+      for (let c = 1; c < 4; c++) {
+        ctx.beginPath();
+        ctx.moveTo(dx + (dw * c) / 4, dy);
+        ctx.lineTo(dx + (dw * c) / 4, dy + dh);
+        ctx.stroke();
+      }
+      for (let r = 1; r < 9; r++) {
+        ctx.beginPath();
+        ctx.moveTo(dx, dy + (dh * r) / 9);
+        ctx.lineTo(dx + dw, dy + (dh * r) / 9);
+        ctx.stroke();
+      }
+      // Wooden lower kick panel (궁판)
+      ctx.fillStyle = '#5c341d';
+      ctx.fillRect(dx, dy + dh - 64, dw, 64);
+      ctx.strokeStyle = '#3b2010';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(dx, dy + dh - 64, dw, 64);
+      // Dark pine outer jambs & carved lintel header
+      ctx.strokeStyle = '#4a2b16';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
+      ctx.fillStyle = '#5c341d';
+      ctx.strokeStyle = '#361d0d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x - 4, p.y, p.w + 8, p.h, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7c4a26';
+      ctx.fillRect(p.x, p.y + 3, p.w, 5);
+    } else {
+      ctx.fillStyle = '#4a3d33';
+      ctx.fillRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
+      ctx.strokeStyle = '#fff9f0';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(p.x + 14, p.y + p.h, p.w - 28, p.height - p.h);
+      ctx.fillStyle = '#f3eadb';
+      ctx.strokeStyle = '#b59d7a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
     if (isChristmas) {
       const wx = p.x + p.w / 2;
       const wy = p.y + 84;
@@ -134,13 +182,26 @@ function drawPlatform(p, isChristmas, isLunar = false) {
     ctx.roundRect(p.x, p.y, p.w, p.h, 10);
     ctx.fill();
   } else if (p.type === 'window_ledge') {
-    ctx.fillStyle = '#fff9f0';
-    ctx.strokeStyle = '#c4b49a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 4);
-    ctx.fill();
-    ctx.stroke();
+    if (isLunar) {
+      // Simple natural dark-pine hanok wooden windowsill
+      ctx.fillStyle = '#5c341d';
+      ctx.strokeStyle = '#361d0d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7c4a26';
+      ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 5);
+    } else {
+      ctx.fillStyle = '#fff9f0';
+      ctx.strokeStyle = '#c4b49a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
   } else if (p.type === 'bookshelf' || p.type === 'shelf_high') {
     ctx.fillStyle = '#6e4928';
     ctx.beginPath();
@@ -324,6 +385,7 @@ function drawPlatform(p, isChristmas, isLunar = false) {
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x + 7, p.y + 7, p.w - 14, 64);
     } else if (isLunar) {
+      // Traditional Korean Sumukhwa / Minhwa ink-wash & red Seollal sun painting on hanji paper
       const ix = p.x + 8;
       const iy = p.y + 8;
       const iw = p.w - 16;
@@ -332,59 +394,53 @@ function drawPlatform(p, isChristmas, isLunar = false) {
       ctx.beginPath();
       ctx.rect(ix, iy, iw, ih);
       ctx.clip();
-      // Warm crimson silk painting background
-      const lBg = ctx.createLinearGradient(0, iy, 0, iy + ih);
-      lBg.addColorStop(0, '#991b1b');
-      lBg.addColorStop(1, '#7f1d1d');
-      ctx.fillStyle = lBg;
+      // Warm cream hanji mulberry paper ground
+      const hBg = ctx.createLinearGradient(0, iy, 0, iy + ih);
+      hBg.addColorStop(0, '#fbf6e8');
+      hBg.addColorStop(1, '#ede1c8');
+      ctx.fillStyle = hBg;
       ctx.fillRect(ix, iy, iw, ih);
-      // Center golden diamond lucky medallion
-      const cx = ix + iw / 2;
-      const cy = iy + ih / 2;
-      ctx.fillStyle = '#b91c1c';
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2.2;
+      // Rising Seollal crimson sun
+      ctx.fillStyle = '#dc2626';
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 22);
-      ctx.lineTo(cx + 22, cy);
-      ctx.lineTo(cx, cy + 22);
-      ctx.lineTo(cx - 22, cy);
+      ctx.arc(ix + iw * 0.72, iy + 18, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Layered ink-wash misty Korean mountain peaks (산수화)
+      ctx.fillStyle = 'rgba(71, 85, 105, 0.38)';
+      ctx.beginPath();
+      ctx.moveTo(ix, iy + ih);
+      ctx.quadraticCurveTo(ix + iw * 0.34, iy + 16, ix + iw * 0.68, iy + ih);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
-      // Stylized golden calligraphy strokes inside diamond
-      ctx.strokeStyle = '#fde047';
+      ctx.fillStyle = 'rgba(45, 58, 74, 0.62)';
+      ctx.beginPath();
+      ctx.moveTo(ix + iw * 0.28, iy + ih);
+      ctx.quadraticCurveTo(ix + iw * 0.62, iy + 24, ix + iw, iy + ih);
+      ctx.closePath();
+      ctx.fill();
+      // Graceful pine branch on left
+      ctx.strokeStyle = '#3b2414';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cx - 8, cy - 6);
-      ctx.lineTo(cx + 8, cy - 6);
-      ctx.moveTo(cx, cy - 11);
-      ctx.lineTo(cx, cy + 10);
-      ctx.moveTo(cx - 7, cy + 2);
-      ctx.lineTo(cx + 7, cy + 2);
+      ctx.moveTo(ix, iy + 36);
+      ctx.quadraticCurveTo(ix + 18, iy + 28, ix + 34, iy + 32);
       ctx.stroke();
-      // Plum blossom branch & pink blooms in corners
-      ctx.strokeStyle = '#451a03';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(ix + 2, iy + ih - 8);
-      ctx.quadraticCurveTo(ix + 24, iy + 28, ix + 44, iy + 18);
-      ctx.moveTo(ix + iw - 2, iy + 14);
-      ctx.quadraticCurveTo(ix + iw - 24, iy + 30, ix + iw - 42, iy + 46);
-      ctx.stroke();
-      ctx.fillStyle = '#fbcfe8';
-      for (const [bx, by] of [[ix + 16, iy + 40], [ix + 28, iy + 26], [ix + 40, iy + 18], [ix + iw - 18, iy + 24], [ix + iw - 34, iy + 40]]) {
+      ctx.fillStyle = '#1f4e3d';
+      for (const [px, py] of [[ix + 16, iy + 26], [ix + 26, iy + 28], [ix + 34, iy + 31]]) {
         ctx.beginPath();
-        ctx.arc(bx, by, 4, 0, Math.PI * 2);
+        ctx.ellipse(px, py, 8, 3.5, -0.2, 0, Math.PI * 2);
         ctx.fill();
       }
+      // Tiny red artist seal stamp (낙관) in top-left corner
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(ix + 8, iy + 7, 6, 8);
       ctx.restore();
-      // Dark lacquered red-brown & gold frame border
-      ctx.strokeStyle = '#451a03';
+      // Clean dark-pine Joseon wooden frame
+      ctx.strokeStyle = '#4a2b16';
       ctx.lineWidth = 8;
       ctx.strokeRect(p.x + 4, p.y + 4, p.w - 8, 70);
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#8c6239';
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(p.x + 7, p.y + 7, p.w - 14, 64);
     } else {
       ctx.fillStyle = '#f2e8d5';
@@ -1811,78 +1867,117 @@ function drawPlatform(p, isChristmas, isLunar = false) {
     ctx.fill();
     ctx.stroke();
   } else if (p.type === 'lacquer_cabinet') {
+    // Traditional Korean Bandaji (반닫이) paulownia wood chest with wrought-iron swallowtail hinges!
     const ch = FLOOR_Y - (p.y + p.h);
-    // Deep vermilion lacquered sideboard body & curved feet
-    ctx.fillStyle = '#7f1d1d';
-    ctx.fillRect(p.x + 12, FLOOR_Y - 20, 14, 20);
-    ctx.fillRect(p.x + p.w - 26, FLOOR_Y - 20, 14, 20);
-    ctx.fillStyle = '#991b1b';
-    ctx.fillRect(p.x + 6, p.y + p.h, p.w - 12, ch - 16);
-    ctx.strokeStyle = '#450a0a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(p.x + 6, p.y + p.h, p.w - 12, ch - 16);
-    // Gold door frames & central circular brass medallion lockplate
     const midX = p.x + p.w / 2;
-    const doorH = ch - 30;
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(p.x + 14, p.y + p.h + 7, p.w / 2 - 20, doorH);
-    ctx.strokeRect(midX + 6, p.y + p.h + 7, p.w / 2 - 20, doorH);
-    ctx.fillStyle = '#eab308';
-    ctx.strokeStyle = '#854d0e';
-    ctx.lineWidth = 1.8;
+    // Carved low Korean wooden plinth base & feet (마대)
+    ctx.fillStyle = '#361d0e';
+    ctx.fillRect(p.x + 10, FLOOR_Y - 18, 18, 18);
+    ctx.fillRect(p.x + p.w - 28, FLOOR_Y - 18, 18, 18);
+    ctx.fillRect(p.x + 6, FLOOR_Y - 24, p.w - 12, 8);
+    // Warm zelkova/paulownia wood chest body
+    const woodGrad = ctx.createLinearGradient(p.x, p.y + p.h, p.x, FLOOR_Y - 22);
+    woodGrad.addColorStop(0, '#6e4223');
+    woodGrad.addColorStop(1, '#4c2b14');
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(p.x + 6, p.y + p.h, p.w - 12, ch - 22);
+    ctx.strokeStyle = '#2d170a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(p.x + 6, p.y + p.h, p.w - 12, ch - 22);
+    // Horizontal half-drop door seam across the middle (characteristic of Bandaji)
+    const seamY = p.y + p.h + (ch - 22) * 0.46;
+    ctx.strokeStyle = '#261207';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(midX, p.y + p.h + 7 + doorH / 2, 14, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(p.x + 8, seamY);
+    ctx.lineTo(p.x + p.w - 8, seamY);
     ctx.stroke();
-    ctx.fillStyle = '#7f1d1d';
+
+    // Iconic black wrought-iron swallowtail & butterfly fittings (경첩 & 앞바탕)
+    ctx.fillStyle = '#1f1d1b';
+    // Corner brackets
+    for (const [cx, cy] of [[p.x + 6, p.y + p.h], [p.x + p.w - 22, p.y + p.h], [p.x + 6, FLOOR_Y - 36], [p.x + p.w - 22, FLOOR_Y - 36]]) {
+      ctx.fillRect(cx, cy, 16, 12);
+    }
+    // Two vertical swallowtail strap hinges crossing the drop-door seam
+    for (const hx of [p.x + p.w * 0.27, p.x + p.w * 0.73]) {
+      ctx.fillRect(hx - 4, seamY - 26, 8, 52);
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, seamY - 26);
+      ctx.lineTo(hx + 10, seamY - 26);
+      ctx.lineTo(hx, seamY - 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, seamY + 26);
+      ctx.lineTo(hx + 10, seamY + 26);
+      ctx.lineTo(hx, seamY + 14);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Ornate central wrought-iron lockplate & brass ring pull
     ctx.beginPath();
-    ctx.arc(midX - 5, p.y + p.h + 7 + doorH / 2, 2.5, 0, Math.PI * 2);
+    ctx.arc(midX, seamY - 18, 15, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#d4a33b';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(midX + 5, p.y + p.h + 7 + doorH / 2, 2.5, 0, Math.PI * 2);
+    ctx.arc(midX, seamY - 14, 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Walkable dark-pine overhanging top board
+    ctx.fillStyle = '#4a2a15';
+    ctx.beginPath();
+    ctx.roundRect(p.x - 4, p.y, p.w + 8, p.h, 4);
     ctx.fill();
-    // Glossy dark-lacquer walkable top ledge with gold trim
-    ctx.fillStyle = '#450a0a';
+    ctx.fillStyle = '#7c4c29';
+    ctx.fillRect(p.x, p.y + 3, p.w, 6);
+    ctx.strokeStyle = '#2b1609';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(p.x - 4, p.y, p.w + 8, p.h, 4);
+    ctx.stroke();
+  } else if (p.type === 'banquet_table') {
+    // Traditional Korean Seollal Soban / Charyesang (소반 / 차례상) low feast table with tteokguk!
+    const th = FLOOR_Y - (p.y + p.h);
+    // Graceful carved dark-walnut hojakban (curved tiger-leg) legs & stretcher rail
+    ctx.fillStyle = '#3b2010';
+    ctx.fillRect(p.x + 18, p.y + p.h, 16, th);
+    ctx.fillRect(p.x + p.w - 34, p.y + p.h, 16, th);
+    // Decorative arched apron beneath tabletop
+    ctx.fillStyle = '#4f2c16';
+    ctx.beginPath();
+    ctx.moveTo(p.x + 12, p.y + p.h);
+    ctx.lineTo(p.x + p.w - 12, p.y + p.h);
+    ctx.lineTo(p.x + p.w - 18, p.y + p.h + 26);
+    ctx.quadraticCurveTo(p.x + p.w / 2, p.y + p.h + 12, p.x + 18, p.y + p.h + 26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#3b2010';
+    ctx.fillRect(p.x + 18, FLOOR_Y - 26, p.w - 36, 8);
+
+    // Rich dark-walnut walkable feast tabletop
+    ctx.fillStyle = '#4a2812';
     ctx.beginPath();
     ctx.roundRect(p.x - 4, p.y, p.w + 8, p.h, 5);
     ctx.fill();
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(p.x, p.y + 3, p.w, 6);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x, p.y + p.h - 4, p.w, 2.5);
-  } else if (p.type === 'banquet_table') {
-    const th = FLOOR_Y - (p.y + p.h);
-    // Rosewood legs
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(p.x + 18, p.y + p.h, 16, th);
-    ctx.fillRect(p.x + p.w - 34, p.y + p.h, 16, th);
-    // Draped festive red silk tablecloth with gold fringe
-    ctx.fillStyle = '#b91c1c';
+    ctx.fillStyle = '#734222';
+    ctx.fillRect(p.x, p.y + 2, p.w, 6);
+    ctx.strokeStyle = '#2a1508';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(p.x + 6, p.y + p.h - 2, p.w - 12, Math.min(72, th - 16), [0, 0, 10, 10]);
-    ctx.fill();
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x + 10, p.y + p.h + Math.min(62, th - 26), p.w - 20, 4);
-    // Walkable tabletop
-    ctx.fillStyle = '#7f1d1d';
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 6);
-    ctx.fill();
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 6);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x + 4, p.y + p.h - 4, p.w - 8, 2.5);
+    ctx.roundRect(p.x - 4, p.y, p.w + 8, p.h, 5);
+    ctx.stroke();
 
-    // Stacked bamboo dumpling steamer on left
-    const bx = p.x + 46;
+    // Steaming porcelain bowl of Seollal Tteokguk (떡국 — rice cake soup!) on left
+    const bx = p.x + 56;
     const by = p.y - 1;
-    // Soft, rising billowing steam puffs above the dumpling basket
+    // Soft, rising billowing steam puffs above the tteokguk bowl
     ctx.save();
     const puffCount = 8;
     for (let i = 0; i < puffCount; i++) {
       const t = (game.time * 0.24 + i / puffCount) % 1;
-      const py = by - 27 - t * 56;
+      const py = by - 25 - t * 56;
       const px = bx + Math.sin(t * Math.PI * 1.8 + i * 1.9) * (5 + t * 9) + ((i % 3) - 1) * 5.5;
       const r = 6 + t * 11;
       const fade = Math.sin(t * Math.PI);
@@ -1896,115 +1991,186 @@ function drawPlatform(p, isChristmas, isLunar = false) {
       ctx.fill();
     }
     ctx.restore();
-
-    ctx.fillStyle = '#d6b47c';
-    ctx.strokeStyle = '#8c6239';
+    // White Joseon porcelain bowl (백자)
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(bx - 22, p.y - 14, 44, 14, 3);
+    ctx.moveTo(bx - 24, by - 20);
+    ctx.quadraticCurveTo(bx - 20, by, bx - 10, by);
+    ctx.lineTo(bx + 10, by);
+    ctx.quadraticCurveTo(bx + 20, by, bx + 24, by - 20);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Warm broth, white oval tteok rice cakes, golden egg garnish (지단), green scallion
+    ctx.fillStyle = '#fef3c7';
     ctx.beginPath();
-    ctx.roundRect(bx - 20, p.y - 26, 40, 13, [8, 8, 2, 2]);
+    ctx.ellipse(bx, by - 20, 23, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-
-    // Red ceramic teapot & cups in center-right
-    const tx = p.x + p.w - 92;
-    ctx.fillStyle = '#dc2626';
-    ctx.strokeStyle = '#7f1d1d';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(tx, p.y - 12, 16, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(tx, p.y - 25, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#dc2626';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(tx + 14, p.y - 13);
-    ctx.quadraticCurveTo(tx + 25, p.y - 18, tx + 26, p.y - 24);
-    ctx.stroke();
-    // Lucky red envelopes on far right
-    ctx.fillStyle = '#ef4444';
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(p.x + p.w - 44, p.y - 8, 22, 8);
-    ctx.strokeRect(p.x + p.w - 44, p.y - 8, 22, 8);
-  } else if (p.type === 'lunar_screen') {
-    const sh = FLOOR_Y - (p.y + p.h);
-    // Decorative folding gold-silk room screen rising softly behind the tea bench
-    const panels = 3;
-    const pw = (p.w - 16) / panels;
-    for (let i = 0; i < panels; i++) {
-      const px = p.x + 8 + i * pw;
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(px + 3, p.y - 68, pw - 6, 70);
-      ctx.strokeStyle = '#7f1d1d';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(px + 2, p.y - 70, pw - 4, 72);
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(px + 6, p.y - 66, pw - 12, 64);
-      // Soft painted mountain & plum motif on each screen panel
-      ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = '#ffffff';
+    for (const [rx, ry] of [[-9, -20], [1, -21], [10, -19.5]]) {
       ctx.beginPath();
-      ctx.arc(px + pw / 2, p.y - 44, 9, 0, Math.PI * 2);
+      ctx.ellipse(bx + rx, by + ry, 5.5, 2.5, 0.2, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Rosewood carved tea bench legs & base
-    ctx.fillStyle = '#451a03';
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(bx - 5, by - 22.5, 7, 2.5);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(bx + 3, by - 21.5, 4, 2);
+
+    // Plate of colorful Seollal Hangwa / Yakgwa (한과 & 약과) in center
+    const px = p.x + p.w * 0.52;
+    ctx.fillStyle = '#9dbeb5';
+    ctx.strokeStyle = '#5c7c73';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(px, by - 3, 24, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (const [hx, hy, hc] of [[-10, -7, '#f59e0b'], [0, -9, '#fb7185'], [10, -7, '#fef08a'], [-4, -12, '#86efac'], [6, -12, '#fdba74']]) {
+      ctx.fillStyle = hc;
+      ctx.beginPath();
+      ctx.arc(px + hx, by + hy, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pale-jade Goryeo Celadon teapot (청자 주전자) & cups on right
+    const tx = p.x + p.w - 60;
+    ctx.fillStyle = '#8fb8ac';
+    ctx.strokeStyle = '#4e7368';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(tx, by - 12, 15, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx, by - 24, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#6e9a8d';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(tx + 14, by - 12);
+    ctx.quadraticCurveTo(tx + 24, by - 17, tx + 25, by - 24);
+    ctx.stroke();
+    // Little celadon teacup beside it
+    ctx.fillStyle = '#9ec4b8';
+    ctx.strokeStyle = '#4e7368';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(tx - 30, by - 9, 10, 9, [1, 1, 4, 4]);
+    ctx.fill();
+    ctx.stroke();
+  } else if (p.type === 'lunar_screen') {
+    // Traditional Korean Irworobongdo Byeongpung (일월오봉도 병풍) folding screen & Bangseok bench!
+    const sh = FLOOR_Y - (p.y + p.h);
+    const panels = 4;
+    const pw = (p.w - 12) / panels;
+    for (let i = 0; i < panels; i++) {
+      const px = p.x + 6 + i * pw;
+      // Deep indigo Joseon silk panel background
+      ctx.fillStyle = '#1e3a5f';
+      ctx.fillRect(px + 2, p.y - 74, pw - 4, 76);
+      // Pine green mountain peaks across panels
+      ctx.fillStyle = i % 2 === 0 ? '#1e6b52' : '#2d7a64';
+      ctx.beginPath();
+      ctx.moveTo(px + 2, p.y + 2);
+      ctx.lineTo(px + pw * 0.5, p.y - 46 - (i === 1 || i === 2 ? 12 : 0));
+      ctx.lineTo(px + pw - 2, p.y + 2);
+      ctx.closePath();
+      ctx.fill();
+      // White moon on panel 0, crimson sun on panel 3 (Irworobongdo!)
+      if (i === 0) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(px + pw * 0.5, p.y - 58, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (i === 3) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(px + pw * 0.5, p.y - 58, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Subtle waves at base of screen
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.5)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px + 4, p.y - 8);
+      ctx.quadraticCurveTo(px + pw * 0.5, p.y - 14, px + pw - 4, p.y - 8);
+      ctx.stroke();
+      // Dark wood silk-mounted screen frame border
+      ctx.strokeStyle = '#3b2214';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(px + 1, p.y - 75, pw - 2, 77);
+      ctx.strokeStyle = '#d4a33b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 4, p.y - 72, pw - 8, 71);
+    }
+    // Dark-pine hanok wooden maru bench base
+    ctx.fillStyle = '#4a2b16';
     ctx.fillRect(p.x + 16, p.y + p.h, 14, sh);
     ctx.fillRect(p.x + p.w - 30, p.y + p.h, 14, sh);
-    ctx.fillRect(p.x + 16, FLOOR_Y - 28, p.w - 32, 8);
-    // Walkable crimson-cushioned rosewood bench seat
-    ctx.fillStyle = '#451a03';
+    ctx.fillRect(p.x + 16, FLOOR_Y - 26, p.w - 32, 8);
+    // Walkable bench seat with colorful Korean silk bangseok (방석) cushions!
+    ctx.fillStyle = '#5c341d';
     ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 5);
+    ctx.roundRect(p.x, p.y, p.w, p.h, 4);
     ctx.fill();
-    ctx.fillStyle = '#b91c1c';
+    ctx.fillStyle = '#15803d';
     ctx.beginPath();
-    ctx.roundRect(p.x + 8, p.y + 2, p.w - 16, 8, 3);
+    ctx.roundRect(p.x + 14, p.y + 2, 76, 8, 3);
     ctx.fill();
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x + 8, p.y + p.h - 4, p.w - 16, 2);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.roundRect(p.x + p.w - 90, p.y + 2, 76, 8, 3);
+    ctx.fill();
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(p.x + 48, p.y + 4, 8, 4);
+    ctx.fillRect(p.x + p.w - 56, p.y + 4, 8, 4);
   } else if (p.type === 'plum_blossom_stand') {
+    // Traditional Joseon Saban Pedestal with milky-white Dalhangari (Moon Jar) & Maehwa blossoms!
     const cx = p.x + p.w / 2;
     const sh = FLOOR_Y - (p.y + p.h);
-    // Tall carved rosewood pedestal stand down to FLOOR_Y
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(p.x + 12, p.y + p.h, 10, sh);
-    ctx.fillRect(p.x + p.w - 22, p.y + p.h, 10, sh);
-    ctx.fillRect(p.x + 12, p.y + p.h + 14, p.w - 24, 8);
-    ctx.fillRect(p.x + 12, FLOOR_Y - 34, p.w - 24, 8);
-    // Walkable lacquered top ledge
-    ctx.fillStyle = '#5c1a1b';
-    ctx.strokeStyle = '#facc15';
+    // Refined slender Joseon dark-pine pedestal frame (사방탁자 style)
+    ctx.fillStyle = '#3b2214';
+    ctx.fillRect(p.x + 10, p.y + p.h, 9, sh);
+    ctx.fillRect(p.x + p.w - 19, p.y + p.h, 9, sh);
+    ctx.fillRect(p.x + 10, p.y + p.h + 18, p.w - 20, 6);
+    ctx.fillRect(p.x + 10, FLOOR_Y - 34, p.w - 20, 6);
+    // Walkable dark-pine pedestal top
+    ctx.fillStyle = '#4a2b16';
+    ctx.strokeStyle = '#29160a';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 5);
+    ctx.roundRect(p.x, p.y, p.w, p.h, 4);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#734424';
+    ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 4);
 
-    // Blue-and-white porcelain vase with blooming plum blossom branches sitting on the stand
-    ctx.fillStyle = '#f8fafc';
-    ctx.strokeStyle = '#1d4ed8';
-    ctx.lineWidth = 2;
+    // Luminous milky-white Joseon Dalhangari (달항아리 / Moon Jar)
+    const jarGrad = ctx.createRadialGradient(cx - 6, p.y - 23, 3, cx, p.y - 18, 20);
+    jarGrad.addColorStop(0, '#ffffff');
+    jarGrad.addColorStop(0.7, '#f4f1e8');
+    jarGrad.addColorStop(1, '#d6cfc0');
+    ctx.fillStyle = jarGrad;
+    ctx.strokeStyle = '#a89f8d';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(cx, p.y - 16, 15, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, p.y - 18, 18, 17, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(cx - 7, p.y - 36, 14, 10);
-    ctx.strokeRect(cx - 7, p.y - 36, 14, 10);
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(cx - 12, p.y - 18, 24, 4);
-    // Plum branches & pink flowers
-    ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 2.4;
+    // Subtle moon-jar neck rim
+    ctx.fillStyle = '#f8f5ec';
+    ctx.beginPath();
+    ctx.roundRect(cx - 8, p.y - 37, 16, 6, 2);
+    ctx.fill();
+    ctx.stroke();
+    // Winter maehwa (plum blossom) branches rising from the moon jar
+    ctx.strokeStyle = '#452312';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(cx, p.y - 35);
     ctx.quadraticCurveTo(cx - 12, p.y - 54, cx - 22, p.y - 62);
@@ -2013,7 +2179,7 @@ function drawPlatform(p, isChristmas, isLunar = false) {
     ctx.moveTo(cx, p.y - 35);
     ctx.lineTo(cx + 2, p.y - 68);
     ctx.stroke();
-    ctx.fillStyle = '#f472b6';
+    ctx.fillStyle = '#f9a8d4';
     for (const [fx, fy] of [[cx - 22, p.y - 62], [cx - 10, p.y - 52], [cx + 2, p.y - 68], [cx + 14, p.y - 52], [cx + 24, p.y - 58]]) {
       ctx.beginPath();
       ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
@@ -2022,72 +2188,91 @@ function drawPlatform(p, isChristmas, isLunar = false) {
     ctx.fillStyle = '#fef08a';
     for (const [fx, fy] of [[cx - 22, p.y - 62], [cx + 2, p.y - 68], [cx + 24, p.y - 58]]) {
       ctx.beginPath();
-      ctx.arc(fx, fy, 1.6, 0, Math.PI * 2);
+      ctx.arc(fx, fy, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (p.type === 'dragon_shelf') {
-    // Red-lacquer floating shelf with golden brackets & lucky gold ingots
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(p.x + 14, p.y + p.h, 8, 12);
-    ctx.fillRect(p.x + p.w - 22, p.y + p.h, 8, 12);
-    ctx.fillStyle = '#991b1b';
+    // Minimalist Joseon dark-pine hanok wall shelf (벽선반) with hanji books & celadon bowl
+    ctx.fillStyle = '#3b2214';
+    ctx.fillRect(p.x + 14, p.y + p.h, 8, 11);
+    ctx.fillRect(p.x + p.w - 22, p.y + p.h, 8, 11);
+    ctx.fillStyle = '#4e2e1b';
     ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+    ctx.roundRect(p.x, p.y, p.w, p.h, 3);
     ctx.fill();
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 5);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x + 4, p.y + p.h - 3.5, p.w - 8, 2);
-    // Decorative golden yuanbao ingot resting softly on shelf edge
-    const ix = p.x + p.w - 28;
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#a16207';
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = '#734424';
+    ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 4.5);
+    ctx.strokeStyle = '#29160a';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(ix - 10, p.y - 6);
-    ctx.quadraticCurveTo(ix, p.y - 1, ix + 10, p.y - 6);
-    ctx.lineTo(ix + 7, p.y);
-    ctx.lineTo(ix - 7, p.y);
-    ctx.closePath();
-    ctx.fill();
+    ctx.roundRect(p.x, p.y, p.w, p.h, 3);
     ctx.stroke();
+    // Stack of traditional yellow-cover Korean stitched hanji books (한지 고서) on left
+    if (p.w >= 120) {
+      for (let b = 0; b < 3; b++) {
+        ctx.fillStyle = b === 1 ? '#b45309' : '#d97706';
+        ctx.fillRect(p.x + 14, p.y - (b + 1) * 5.5, 32, 5);
+        ctx.fillStyle = '#fef9e7';
+        ctx.fillRect(p.x + 16, p.y - (b + 1) * 5.5 + 1.5, 28, 2);
+      }
+    }
+    // Pale-jade celadon bowl on right edge of shelf
+    const cx = p.x + p.w - 24;
+    ctx.fillStyle = '#8fb8ac';
+    ctx.strokeStyle = '#4e7368';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(ix, p.y - 6, 4.5, Math.PI, Math.PI * 2);
+    ctx.arc(cx, p.y - 8, 9, 0, Math.PI);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (p.type === 'red_envelope_stack') {
+    // Traditional Korean Bojagi-wrapped Seollal gift bundles (보자기 선물 꾸러미)
     const gh = FLOOR_Y - p.y;
-    // Festive stacked crimson-and-gold Lunar New Year gift boxes
-    ctx.fillStyle = '#b91c1c';
-    ctx.strokeStyle = '#7f1d1d';
+    const cx = p.x + p.w / 2;
+    // Lower bojagi gift box (warm saffron-gold or royal-blue silk)
+    const isAlt = Math.floor(p.x / 100) % 2 === 0;
+    ctx.fillStyle = isAlt ? '#1d4ed8' : '#0f766e';
+    ctx.strokeStyle = isAlt ? '#1e3a8a' : '#115e59';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(p.x + 2, p.y + 6, p.w - 4, gh - 6, 4);
+    ctx.roundRect(p.x + 2, p.y + gh * 0.44, p.w - 4, gh * 0.56, 5);
     ctx.fill();
     ctx.stroke();
-    // Lid
-    ctx.fillStyle = '#dc2626';
+    // Diagonal bojagi silk fold sheen
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.beginPath();
-    ctx.roundRect(p.x - 3, p.y, p.w + 6, 14, 4);
-    ctx.fill();
-    ctx.stroke();
-    // Gold silk ribbon & lucky diamond emblem
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(p.x + p.w / 2 - 5, p.y, 10, gh);
-    ctx.fillRect(p.x + 2, p.y + gh * 0.45, p.w - 4, 8);
-    ctx.fillStyle = '#b91c1c';
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.6;
-    const cx = p.x + p.w / 2;
-    const cy = p.y + gh * 0.45 + 4;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 11);
-    ctx.lineTo(cx + 11, cy);
-    ctx.lineTo(cx, cy + 11);
-    ctx.lineTo(cx - 11, cy);
+    ctx.moveTo(p.x + 2, p.y + gh * 0.44);
+    ctx.lineTo(cx, FLOOR_Y);
+    ctx.lineTo(p.x + p.w - 2, p.y + gh * 0.44);
     ctx.closePath();
     ctx.fill();
+    // Upper bojagi gift bundle (vibrant coral-red / pink silk)
+    ctx.fillStyle = isAlt ? '#dc2626' : '#e11d48';
+    ctx.strokeStyle = '#881337';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(p.x + 6, p.y, p.w - 12, gh * 0.48, 6);
+    ctx.fill();
     ctx.stroke();
+    // Gold silk tie & knotted bojagi ears on top!
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(cx - 4, p.y, 8, gh);
+    ctx.fillStyle = isAlt ? '#ef4444' : '#fb7185';
+    ctx.strokeStyle = '#881337';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(cx - 10, p.y - 4, 10, 5, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx + 10, p.y - 4, 10, 5, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(cx, p.y - 2, 4, 0, Math.PI * 2);
+    ctx.fill();
   } else if (p.type === 'goal_perch') {
     ctx.fillStyle = '#734a27';
     ctx.beginPath();
@@ -2109,30 +2294,48 @@ function drawPlatform(p, isChristmas, isLunar = false) {
       ctx.arc(p.x + 24, p.y + 13, 3.5, 0, Math.PI * 2);
       ctx.fill();
     } else if (isLunar) {
-      // Mini hanging red-and-gold lanterns under the perch ends
-      for (const lx of [p.x + 24, p.x + p.w - 24]) {
-        ctx.strokeStyle = '#facc15';
+      // Graceful hanging Korean Norigae (노리개) silk knot charms on both ends of the perch!
+      const norigaePair = [
+        { nx: p.x + 26, knot: '#dc2626', jade: '#10b981', tassel: '#ef4444' },
+        { nx: p.x + p.w - 26, knot: '#2563eb', jade: '#facc15', tassel: '#3b82f6' }
+      ];
+      for (const n of norigaePair) {
+        const sway = Math.sin(game.time * 2.3 + n.nx * 0.02) * 0.07;
+        ctx.save();
+        ctx.translate(n.nx, p.y + p.h);
+        ctx.rotate(sway);
+        ctx.strokeStyle = '#eab308';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(lx, p.y + p.h);
-        ctx.lineTo(lx, p.y + p.h + 10);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 9);
         ctx.stroke();
-        ctx.fillStyle = '#dc2626';
-        ctx.strokeStyle = '#facc15';
+        // Maedeup decorative knot
+        ctx.fillStyle = n.knot;
+        ctx.beginPath();
+        ctx.arc(-4, 12, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(4, 12, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Round jade/amber ornament medallion
+        ctx.fillStyle = n.jade;
+        ctx.strokeStyle = '#eab308';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.ellipse(lx, p.y + p.h + 18, 9, 10, 0, 0, Math.PI * 2);
+        ctx.arc(0, 21, 6.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(lx - 4, p.y + p.h + 7, 8, 3);
-        ctx.fillRect(lx - 4, p.y + p.h + 27, 8, 3);
-        ctx.strokeStyle = '#ef4444';
+        // Flowing silk tassel strands
+        ctx.strokeStyle = n.tassel;
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(lx, p.y + p.h + 30);
-        ctx.lineTo(lx, p.y + p.h + 39);
-        ctx.stroke();
+        for (const tx of [-2.5, 0, 2.5]) {
+          ctx.beginPath();
+          ctx.moveTo(tx * 0.6, 28);
+          ctx.lineTo(tx, 46);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
     }
   }

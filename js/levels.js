@@ -438,36 +438,36 @@ const levels = [
     secret: true,
     secretType: 'lunar',
     rooms: [
-      { name: 'Lantern Hall', start: 0, end: 960, wall: '#f7ebd4', trim: '#dfbe8a' },
-      { name: 'Banquet Room', start: 960, end: 1920, wall: '#f6e2dc', trim: '#dfb4a8' },
-      { name: 'Tea Pavilion', start: 1920, end: 2880, wall: '#e5efe4', trim: '#bdd3bc' },
-      { name: 'Firework Terrace', start: 2880, end: 3840, wall: '#f5e8ce', trim: '#dab982' }
+      { name: 'Hanok Maru', start: 0, end: 960, wall: '#f3ebd8', trim: '#d9c8a9' },
+      { name: 'Seollal Feast Hall', start: 960, end: 1920, wall: '#efe6d5', trim: '#d4c1a1' },
+      { name: 'Tea & Scroll Room', start: 1920, end: 2880, wall: '#ece8dc', trim: '#cfc6b0' },
+      { name: 'Courtyard Veranda', start: 2880, end: 3840, wall: '#f2ead9', trim: '#d7c5a5' }
     ],
     platforms: [
       { x: 0, y: FLOOR_Y, w: WORLD_W, h: 120, type: 'floor' },
-      // Lantern Hall
+      // Hanok Maru
       { x: 160, y: 735, w: 92, h: 20, type: 'red_envelope_stack' },
       { x: 295, y: 650, w: 210, h: 24, type: 'lacquer_cabinet' },
       { x: 555, y: 590, w: 82, h: 20, type: 'plum_blossom_stand' },
       { x: 330, y: 495, w: 170, h: 18, type: 'picture_frame' },
       { x: 120, y: 425, w: 160, h: 18, type: 'dragon_shelf' },
       { x: 700, y: 560, w: 180, h: 20, type: 'window_ledge' },
-      // Banquet Room
+      // Seollal Feast Hall
       { x: 980, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
       { x: 1150, y: 730, w: 88, h: 20, type: 'red_envelope_stack' },
       { x: 1275, y: 640, w: 290, h: 24, type: 'banquet_table' },
-      { x: 1600, y: 730, w: 88, h: 20, type: 'red_envelope_stack' },
-      { x: 1280, y: 495, w: 175, h: 18, type: 'dragon_shelf' },
-      { x: 1495, y: 410, w: 165, h: 18, type: 'picture_frame' },
+      { x: 1600, y: 640, w: 82, h: 20, type: 'plum_blossom_stand' },
+      { x: 1280, y: 545, w: 175, h: 18, type: 'dragon_shelf' },
+      { x: 1495, y: 455, w: 165, h: 18, type: 'picture_frame' },
       { x: 1700, y: 540, w: 180, h: 20, type: 'window_ledge' },
-      // Tea Pavilion
+      // Tea & Scroll Room
       { x: 1940, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
       { x: 2120, y: 660, w: 210, h: 22, type: 'lunar_screen' },
       { x: 2385, y: 570, w: 82, h: 20, type: 'plum_blossom_stand' },
-      { x: 2170, y: 470, w: 180, h: 18, type: 'dragon_shelf' },
+      { x: 2170, y: 475, w: 180, h: 18, type: 'dragon_shelf' },
       { x: 2410, y: 390, w: 170, h: 18, type: 'dragon_shelf' },
       { x: 2640, y: 540, w: 180, h: 20, type: 'window_ledge' },
-      // Firework Terrace
+      // Courtyard Veranda
       { x: 2890, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
       { x: 3075, y: 655, w: 210, h: 24, type: 'lacquer_cabinet' },
       { x: 3330, y: 575, w: 82, h: 20, type: 'plum_blossom_stand' },
@@ -477,9 +477,9 @@ const levels = [
       { x: 3520, y: 360, w: 230, h: 26, type: 'goal_perch' }
     ],
     decorWindows: [
-      { x: 690, y: 320, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.65, blindPhase: 0.4 },
-      { x: 1690, y: 300, w: 200, h: 240, blindTone: 'white', blindMode: 'drop', dropSpeed: 84 },
-      { x: 2630, y: 300, w: 200, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 88 }
+      { x: 690, y: 340, w: 200, h: 220, noBlinds: true },
+      { x: 1690, y: 320, w: 200, h: 220, noBlinds: true },
+      { x: 2630, y: 320, w: 200, h: 220, noBlinds: true }
     ],
     decorPlants: [
       { x: 75, y: FLOOR_Y }, { x: 920, y: FLOOR_Y },
@@ -487,23 +487,23 @@ const levels = [
       { x: 3465, y: FLOOR_Y }
     ],
     milletCoords: [
-      // Lantern Hall
+      // Hanok Maru
       [206, 695], [360, 610], [440, 610], [596, 550],
-      [415, 455], [200, 385], [790, 520], [790, 375],
-      // Banquet Room
+      [415, 455], [200, 385], [790, 520], [790, 460],
+      // Seollal Feast Hall
       [1050, 315], [1194, 690], [1355, 600], [1420, 600], [1485, 600],
-      [1644, 690], [1368, 455], [1578, 370], [1790, 500], [1790, 355],
-      // Tea Pavilion
+      [1641, 600], [1368, 505], [1578, 415], [1790, 500], [1790, 445],
+      // Tea & Scroll Room
       [2010, 315], [2185, 620], [2265, 620], [2426, 530],
-      [2260, 430], [2495, 350], [2730, 500], [2730, 355],
-      // Firework Terrace
+      [2260, 435], [2495, 350], [2730, 500], [2730, 445],
+      // Courtyard Veranda
       [2960, 315], [3140, 615], [3225, 615], [3371, 535],
       [3225, 445], [3412, 385], [3590, 685], [3640, 685]
     ],
     enemies: [
       { x: 520, y: FLOOR_Y - 18, vx: 94, r: 18, minX: 310, maxX: 880 },
       { x: 1415, y: 624, vx: 74, r: 16, minX: 1295, maxX: 1545 },
-      // Big Lunar New Year Dust Bunny Boss patrolling the Banquet Room floor!
+      // Big Seollal Dust Bunny Boss patrolling the Feast Hall floor!
       { x: 1440, y: FLOOR_Y - 38, vx: -74, r: 38, minX: 1120, maxX: 1860, isBoss: true },
       { x: 2225, y: 644, vx: 72, r: 16, minX: 2140, maxX: 2310 },
       { x: 2540, y: FLOOR_Y - 18, vx: 98, r: 18, minX: 2120, maxX: 2840 },

@@ -204,14 +204,17 @@ function resetLevelObjects() {
 
   secretKey = { active: false, collected: false, x: 0, y: 0, baseY: 0, vy: 0, unlockType: 'christmas' };
 
-  blindCords = decorWindows.map(w => ({
-    x: w.x + w.w - 14,
-    topY: w.y + 8,
-    bottomY: Math.min(FLOOR_Y - 12, w.y + w.h + 170),
-    swayPhase: Math.random() * Math.PI * 2
-  }));
+  blindCords = decorWindows
+    .filter(w => !w.noBlinds)
+    .map(w => ({
+      x: w.x + w.w - 14,
+      topY: w.y + 8,
+      bottomY: Math.min(FLOOR_Y - 12, w.y + w.h + 170),
+      swayPhase: Math.random() * Math.PI * 2
+    }));
 
   blindRails = decorWindows.map((w, idx) => {
+    if (w.noBlinds) return null;
     const railH = 12;
     let minY = w.y + 44;
     for (const p of platforms) {
@@ -294,9 +297,9 @@ function grantChristmasHatIfFirst() {
     player.hasLunarHat = true;
     const pcx = player.x + player.w / 2;
     const pcy = player.y;
-    spawnParticles(pcx, pcy, 12, '#dc2626', 120, 4.5, 90, 'sparkle');
-    spawnParticles(pcx, pcy, 12, '#facc15', 115, 4.5, 80, 'sparkle');
-    showSecretToast('🏮 Budgie put on a lucky Lunar New Year Cap!');
+    spawnParticles(pcx, pcy, 12, '#3b82f6', 120, 4.5, 90, 'sparkle');
+    spawnParticles(pcx, pcy, 12, '#ef4444', 115, 4.5, 80, 'sparkle');
+    showSecretToast('🏮 Budgie put on a festive Seollal Bokgeon!');
   }
 }
 
@@ -480,11 +483,11 @@ function endGame(type) {
     document.getElementById('end-emoji').textContent = curId === 4 ? '🎄' : (curId === 6 ? '🏮' : '🏆');
     document.getElementById('end-title').textContent = curId === 4
       ? 'Merry Christmas!'
-      : (curId === 6 ? 'Happy Lunar New Year!' : 'Quest Complete!');
+      : (curId === 6 ? 'Happy Seollal!' : 'Quest Complete!');
     document.getElementById('end-subtitle').textContent = curId === 4
       ? (bonus ? '100% Holiday Millet! Festive Master Budgie!' : 'You rang the Holiday Bell on the Golden Perch!')
       : (curId === 6
-        ? (bonus ? '100% Lucky Millet! Fortune Master Budgie!' : 'You rang the Golden Bell under the Lunar Lanterns!')
+        ? (bonus ? '100% Seollal Millet! Saehae Bok Mani Badeuseyo!' : 'You rang the Golden Bell in the Seollal Hanok!')
         : (bonus ? '100% Millet Collected! Master Budgie!' : 'You reached the Golden Millet Perch!'));
 
     // Evaluate & render 5-Star Rating
