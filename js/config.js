@@ -1,0 +1,29 @@
+// =========================================================================
+// 2. CANVAS & CONSTANTS
+// =========================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const WORLD_W = 3840;
+const WORLD_H = 920;
+const FLOOR_Y = 820;
+
+let VIEW_W = 960;
+let VIEW_H = 540;
+let DPR = 1;
+
+function resizeCanvas() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.floor(w * DPR);
+  canvas.height = Math.floor(h * DPR);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+
+  const targetH = w < 640 ? 600 : 560;
+  const scale = h / targetH;
+  VIEW_H = targetH;
+  VIEW_W = w / scale;
+}
+window.addEventListener('resize', resizeCanvas);
