@@ -47,11 +47,10 @@ canvas {
 }
 
 .touch-btn {
-  background: rgba(255, 248, 225, 0.78);
+  background: rgba(255, 248, 225, 0.86);
   border: 2.5px solid #59330a;
   box-shadow: 0 4px 0 rgba(89, 51, 10, 0.75);
   color: #4a2805;
-  backdrop-filter: blur(4px);
 }
 
 .touch-btn:active,
@@ -66,10 +65,9 @@ canvas {
   width: 112px;
   height: 112px;
   border-radius: 9999px;
-  background: rgba(255, 248, 225, 0.72);
+  background: rgba(255, 248, 225, 0.84);
   border: 2.5px solid #59330a;
   box-shadow: 0 4px 0 rgba(89, 51, 10, 0.75), inset 0 2px 8px rgba(89, 51, 10, 0.16);
-  backdrop-filter: blur(4px);
   touch-action: none;
   display: flex;
   align-items: center;
@@ -110,6 +108,7 @@ canvas {
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateZ(0);
 }
 
 @media (hover: none) and (pointer: coarse),

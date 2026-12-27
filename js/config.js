@@ -2,7 +2,8 @@
 // 2. CANVAS & CONSTANTS
 // =========================================================================
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+const mainCtx = canvas.getContext('2d', { alpha: false });
+let ctx = mainCtx;
 
 const DEFAULT_WORLD_W = 3840;
 let WORLD_W = DEFAULT_WORLD_W;

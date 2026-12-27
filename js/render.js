@@ -1,20 +1,35 @@
 // =========================================================================
-// 8. RENDER WORLD
+// 8. RENDER WORLD (Chunked Static Prerender Cache + Viewport Culling)
 // =========================================================================
-function render() {
-  const scale = canvas.height / VIEW_H;
-  ctx.save();
-  ctx.scale(scale, scale);
+const DYNAMIC_PLATFORM_TYPES = new Set([
+  'picture_frame',
+  'kitchen_sink',
+  'fireplace',
+  'hot_cocoa_table',
+  'grandfather_clock',
+  'banquet_table',
+  'goal_perch'
+]);
 
-  const sx = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
-  const sy = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
-  ctx.translate(-game.camX + sx, -game.camY + sy);
+const WORLD_CACHE_CHUNK_W = 960;
+const worldCache = {
+  levelId: null,
+  worldW: 0,
+  scale: 0,
+  backdropChunks: [],
+  furnitureChunks: []
+};
 
-  const isChristmas = levels[currentLevelIndex].id === 4;
-  const isLunar = levels[currentLevelIndex].id === 6;
+function invalidateWorldCache() {
+  worldCache.levelId = null;
+  worldCache.backdropChunks = [];
+  worldCache.furnitureChunks = [];
+}
 
+function drawStaticBackdrop(chunkStart, chunkEnd, isLunar) {
   // 1. Rooms wallpaper & trim
   for (const r of rooms) {
+    if (r.end <= chunkStart - 20 || r.start >= chunkEnd + 20) continue;
     ctx.fillStyle = r.wall;
     ctx.fillRect(r.start, 0, r.end - r.start, WORLD_H);
     if (isLunar) {
@@ -73,46 +88,8 @@ function render() {
     }
   }
 
-  // 1b. Christmas ceiling garlands & twinkling fairy lights
-  if (isChristmas) {
-    const bulbColors = ['#ef4444', '#fbbf24', '#22c55e', '#38bdf8'];
-    for (let gx = 0; gx < WORLD_W; gx += 320) {
-      ctx.strokeStyle = '#166534';
-      ctx.lineWidth = 10;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(gx, 220);
-      ctx.quadraticCurveTo(gx + 160, 272, gx + 320, 220);
-      ctx.stroke();
-      ctx.strokeStyle = '#15803d';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(gx, 220);
-      ctx.quadraticCurveTo(gx + 160, 272, gx + 320, 220);
-      ctx.stroke();
-
-      for (let b = 1; b <= 7; b++) {
-        const t = b / 8;
-        const bx = gx + 320 * t;
-        const by = (1 - t) * (1 - t) * 220 + 2 * (1 - t) * t * 272 + t * t * 220 + 7;
-        const col = bulbColors[(b + Math.floor(gx / 320)) % bulbColors.length];
-        const twinkle = 0.55 + 0.45 * Math.sin(game.time * 4.5 + b * 1.3 + gx * 0.01);
-        ctx.save();
-        ctx.globalAlpha = twinkle * 0.45;
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(bx, by, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(bx, by, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-  } else if (isLunar) {
-    // 1c. Korean Seollal Hanok Wall Hanging Scrolls (족자)
+  // Static Korean Seollal Hanok Wall Hanging Scrolls (족자)
+  if (isLunar) {
     const scrolls = [
       { x: 565, y: 278, motif: 'bamboo' },
       { x: 1185, y: 278, motif: 'plum' },
@@ -123,8 +100,8 @@ function render() {
     for (const sc of scrolls) {
       const sw = 68;
       const sh = 128;
+      if (sc.x + sw + 16 < chunkStart || sc.x - 16 > chunkEnd) continue;
       ctx.save();
-      // Silk hanging cord & brass nail
       ctx.strokeStyle = '#8c6239';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -137,13 +114,11 @@ function render() {
       ctx.arc(sc.x + sw / 2, sc.y - 16, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Brocade silk scroll backing (표구)
       ctx.fillStyle = '#cbb792';
       ctx.strokeStyle = '#9c835c';
       ctx.lineWidth = 1.5;
       ctx.fillRect(sc.x, sc.y, sw, sh);
       ctx.strokeRect(sc.x, sc.y, sw, sh);
-      // Warm cream hanji inner painting sheet
       const ix = sc.x + 8;
       const iy = sc.y + 16;
       const iw = sw - 16;
@@ -154,7 +129,6 @@ function render() {
       ctx.lineWidth = 1;
       ctx.strokeRect(ix, iy, iw, ih);
 
-      // Sumukhwa ink-wash scroll motifs
       ctx.save();
       ctx.beginPath();
       ctx.rect(ix, iy, iw, ih);
@@ -207,7 +181,6 @@ function render() {
         ctx.closePath();
         ctx.fill();
       } else {
-        // Red Seollal sun & silhouette crane over pine
         ctx.fillStyle = '#ef4444';
         ctx.beginPath();
         ctx.arc(ix + 26, iy + 26, 9, 0, Math.PI * 2);
@@ -227,12 +200,10 @@ function render() {
         ctx.lineTo(ix + 28, iy + 84);
         ctx.stroke();
       }
-      // Red artist stamp seal (낙관)
       ctx.fillStyle = '#b91c1c';
       ctx.fillRect(ix + 5, iy + 6, 5, 7);
       ctx.restore();
 
-      // Dark-wood top & bottom scroll roller dowels (축목) with ivory end caps
       ctx.fillStyle = '#3b2214';
       ctx.fillRect(sc.x - 4, sc.y - 3, sw + 8, 5);
       ctx.fillRect(sc.x - 6, sc.y + sh - 2, sw + 12, 6);
@@ -241,7 +212,235 @@ function render() {
       ctx.fillRect(sc.x + sw + 5, sc.y + sh - 1.5, 3, 5);
       ctx.restore();
     }
+  }
+}
 
+function drawStaticPlants(chunkStart, chunkEnd, isChristmas, isLunar) {
+  for (const pl of decorPlants) {
+    if (pl.x + 48 < chunkStart || pl.x - 48 > chunkEnd) continue;
+    if (isChristmas) {
+      ctx.fillStyle = '#166534';
+      ctx.beginPath();
+      ctx.ellipse(pl.x - 18, pl.y - 60, 14, 18, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(pl.x + 18, pl.y - 60, 14, 18, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      for (let a = 0; a < 6; a++) {
+        const ang = (a / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(pl.x + Math.cos(ang) * 14, pl.y - 66 + Math.sin(ang) * 11, 11, 6, ang, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(pl.x, pl.y - 66, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(pl.x - 20, pl.y - 44);
+      ctx.lineTo(pl.x + 20, pl.y - 44);
+      ctx.lineTo(pl.x + 14, pl.y);
+      ctx.lineTo(pl.x - 14, pl.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(pl.x - 21, pl.y - 46, 42, 6);
+    } else if (isLunar) {
+      ctx.strokeStyle = '#4a2b16';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pl.x, pl.y - 42);
+      ctx.quadraticCurveTo(pl.x - 10, pl.y - 64, pl.x + 4, pl.y - 84);
+      ctx.moveTo(pl.x - 5, pl.y - 62);
+      ctx.lineTo(pl.x - 20, pl.y - 74);
+      ctx.moveTo(pl.x + 1, pl.y - 74);
+      ctx.lineTo(pl.x + 18, pl.y - 80);
+      ctx.stroke();
+      ctx.fillStyle = '#1f5138';
+      for (const [lx, ly, rx, ry] of [[-20, -76, 15, 7], [4, -90, 18, 8], [18, -82, 14, 7]]) {
+        ctx.beginPath();
+        ctx.ellipse(pl.x + lx, pl.y + ly, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#f9a8d4';
+      for (const [bx, by] of [[-14, -76], [8, -92], [18, -81]]) {
+        ctx.beginPath();
+        ctx.arc(pl.x + bx, pl.y + by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#84ada0';
+      ctx.strokeStyle = '#496e63';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pl.x - 22, pl.y - 42);
+      ctx.lineTo(pl.x + 22, pl.y - 42);
+      ctx.lineTo(pl.x + 15, pl.y);
+      ctx.lineTo(pl.x - 15, pl.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#9ec4b8';
+      ctx.fillRect(pl.x - 24, pl.y - 46, 48, 6);
+      ctx.strokeRect(pl.x - 24, pl.y - 46, 48, 6);
+    } else {
+      ctx.fillStyle = '#4e8a5c';
+      ctx.beginPath();
+      ctx.ellipse(pl.x - 16, pl.y - 72, 10, 26, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(pl.x + 16, pl.y - 72, 10, 26, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(pl.x, pl.y - 84, 10, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c26d48';
+      ctx.beginPath();
+      ctx.moveTo(pl.x - 20, pl.y - 44);
+      ctx.lineTo(pl.x + 20, pl.y - 44);
+      ctx.lineTo(pl.x + 14, pl.y);
+      ctx.lineTo(pl.x - 14, pl.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function buildWorldCache(renderScale) {
+  const lvl = levels[currentLevelIndex];
+  const isChristmas = lvl.id === 4;
+  const isLunar = lvl.id === 6;
+  // Cap chunk backing size <= 1920px wide for mobile GPU safety while staying retina-crisp
+  const cacheScale = Math.min(2, Math.max(1, Math.round(renderScale * 2) / 2));
+  const chunkCount = Math.ceil(WORLD_W / WORLD_CACHE_CHUNK_W);
+  const backdropChunks = [];
+  const furnitureChunks = [];
+
+  for (let ci = 0; ci < chunkCount; ci++) {
+    const start = ci * WORLD_CACHE_CHUNK_W;
+    const w = Math.min(WORLD_CACHE_CHUNK_W, WORLD_W - start);
+    const end = start + w;
+    const padR = end < WORLD_W ? 1 : 0;
+
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = Math.ceil((w + padR) * cacheScale);
+    bgCanvas.height = Math.ceil(WORLD_H * cacheScale);
+    const bgCtx = bgCanvas.getContext('2d', { alpha: false });
+    bgCtx.scale(cacheScale, cacheScale);
+    bgCtx.translate(-start, 0);
+
+    const fgCanvas = document.createElement('canvas');
+    fgCanvas.width = Math.ceil(w * cacheScale);
+    fgCanvas.height = Math.ceil(WORLD_H * cacheScale);
+    const fgCtx = fgCanvas.getContext('2d');
+    fgCtx.scale(cacheScale, cacheScale);
+    fgCtx.translate(-start, 0);
+
+    try {
+      ctx = bgCtx;
+      drawStaticBackdrop(start, end, isLunar);
+      const floorPlat = platforms.find(p => p.type === 'floor');
+      if (floorPlat) drawPlatform(floorPlat, isChristmas, isLunar);
+
+      ctx = fgCtx;
+      drawStaticPlants(start, end, isChristmas, isLunar);
+      for (const p of platforms) {
+        if (p.type === 'floor' || DYNAMIC_PLATFORM_TYPES.has(p.type)) continue;
+        if (p.x + p.w + 70 < start || p.x - 70 > end) continue;
+        drawPlatform(p, isChristmas, isLunar);
+      }
+    } finally {
+      ctx = mainCtx;
+    }
+
+    backdropChunks.push({ canvas: bgCanvas, start, end, w, drawW: w + padR });
+    furnitureChunks.push({ canvas: fgCanvas, start, end, w });
+  }
+
+  worldCache.levelId = lvl.id;
+  worldCache.worldW = WORLD_W;
+  worldCache.scale = cacheScale;
+  worldCache.backdropChunks = backdropChunks;
+  worldCache.furnitureChunks = furnitureChunks;
+}
+
+function render() {
+  const scale = canvas.height / VIEW_H;
+  const lvl = levels[currentLevelIndex];
+  const isChristmas = lvl.id === 4;
+  const isLunar = lvl.id === 6;
+  const desiredCacheScale = Math.min(2, Math.max(1, Math.round(scale * 2) / 2));
+
+  if (
+    worldCache.levelId !== lvl.id ||
+    worldCache.worldW !== WORLD_W ||
+    Math.abs(worldCache.scale - desiredCacheScale) > 0.26 ||
+    worldCache.backdropChunks.length === 0
+  ) {
+    buildWorldCache(scale);
+  }
+
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  const sx = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+  const sy = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+  // Snap camera to whole device pixels to prevent sub-pixel edge flickering on mobile
+  const camXSnap = Math.round((game.camX - sx) * scale) / scale;
+  const camYSnap = Math.round((game.camY - sy) * scale) / scale;
+  ctx.translate(-camXSnap, -camYSnap);
+
+  const viewLeft = camXSnap - 140;
+  const viewRight = camXSnap + VIEW_W + 140;
+
+  // 1. Prerendered static backdrop chunks (rooms, hanok timber/scrolls, floor)
+  for (const chunk of worldCache.backdropChunks) {
+    if (chunk.end < viewLeft || chunk.start > viewRight) continue;
+    ctx.drawImage(chunk.canvas, chunk.start, 0, chunk.drawW, WORLD_H);
+  }
+
+  // 1b. Christmas ceiling garlands & twinkling fairy lights (viewport-culled)
+  if (isChristmas) {
+    const bulbColors = ['#ef4444', '#fbbf24', '#22c55e', '#38bdf8'];
+    for (let gx = 0; gx < WORLD_W; gx += 320) {
+      if (gx + 320 < viewLeft || gx > viewRight) continue;
+      ctx.strokeStyle = '#166534';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(gx, 220);
+      ctx.quadraticCurveTo(gx + 160, 272, gx + 320, 220);
+      ctx.stroke();
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(gx, 220);
+      ctx.quadraticCurveTo(gx + 160, 272, gx + 320, 220);
+      ctx.stroke();
+
+      for (let b = 1; b <= 7; b++) {
+        const t = b / 8;
+        const bx = gx + 320 * t;
+        const by = (1 - t) * (1 - t) * 220 + 2 * (1 - t) * t * 272 + t * t * 220 + 7;
+        const col = bulbColors[(b + Math.floor(gx / 320)) % bulbColors.length];
+        const twinkle = 0.55 + 0.45 * Math.sin(game.time * 4.5 + b * 1.3 + gx * 0.01);
+        ctx.save();
+        ctx.globalAlpha = twinkle * 0.45;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(bx, by, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  } else if (isLunar) {
     // 1d. Korean Hanji Lanterns (한지등), Cheongsachorong (청사초롱) & Norigae (노리개) along the hanok beam
     const norigaeColors = [
       { knot: '#dc2626', jade: '#10b981', tassel: '#ef4444' },
@@ -251,6 +450,7 @@ function render() {
     ];
     for (let idx = 0; idx * 160 + 110 < WORLD_W; idx++) {
       const lx = idx * 160 + 110;
+      if (lx + 60 < viewLeft || lx - 60 > viewRight) continue;
       const sway = Math.sin(game.time * 2.1 + idx * 1.1) * 0.06;
       ctx.save();
       ctx.translate(lx, 224);
@@ -380,9 +580,10 @@ function render() {
     }
   }
 
-  // 2. Sunny (or Snowy Winter Night) Windows with Moving Pleated Blinds
+  // 2. Sunny (or Snowy Winter Night) Windows with Moving Pleated Blinds (viewport-culled)
   for (let wi = 0; wi < decorWindows.length; wi++) {
     const w = decorWindows[wi];
+    if (w.x + w.w < viewLeft || w.x > viewRight) continue;
     const rail = blindRails[wi];
     if (isChristmas) {
       const sky = ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
@@ -673,8 +874,9 @@ function render() {
     }
   }
 
-  // 2b. Braided Window Blind Cords
+  // 2b. Braided Window Blind Cords (viewport-culled)
   for (const cord of blindCords) {
+    if (cord.x + 24 < viewLeft || cord.x - 24 > viewRight) continue;
     const sway = Math.sin(game.time * 1.8 + cord.swayPhase) * 3;
     ctx.save();
     ctx.strokeStyle = '#efe9dc';
@@ -702,107 +904,21 @@ function render() {
     ctx.restore();
   }
 
-  // 3. Potted Houseplants (or Festive Poinsettias in Christmas Level)
-  for (const pl of decorPlants) {
-    if (isChristmas) {
-      ctx.fillStyle = '#166534';
-      ctx.beginPath();
-      ctx.ellipse(pl.x - 18, pl.y - 60, 14, 18, -0.7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(pl.x + 18, pl.y - 60, 14, 18, 0.7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#dc2626';
-      for (let a = 0; a < 6; a++) {
-        const ang = (a / 6) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.ellipse(pl.x + Math.cos(ang) * 14, pl.y - 66 + Math.sin(ang) * 11, 11, 6, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.arc(pl.x, pl.y - 66, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#b91c1c';
-      ctx.beginPath();
-      ctx.moveTo(pl.x - 20, pl.y - 44);
-      ctx.lineTo(pl.x + 20, pl.y - 44);
-      ctx.lineTo(pl.x + 14, pl.y);
-      ctx.lineTo(pl.x - 14, pl.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(pl.x - 21, pl.y - 46, 42, 6);
-    } else if (isLunar) {
-      // Traditional Korean potted pine & maehwa bonsai (소나무 & 매화 분재) in celadon ceramic planter!
-      ctx.strokeStyle = '#4a2b16';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(pl.x, pl.y - 42);
-      ctx.quadraticCurveTo(pl.x - 10, pl.y - 64, pl.x + 4, pl.y - 84);
-      ctx.moveTo(pl.x - 5, pl.y - 62);
-      ctx.lineTo(pl.x - 20, pl.y - 74);
-      ctx.moveTo(pl.x + 1, pl.y - 74);
-      ctx.lineTo(pl.x + 18, pl.y - 80);
-      ctx.stroke();
-      // Sculpted evergreen pine pads
-      ctx.fillStyle = '#1f5138';
-      for (const [lx, ly, rx, ry] of [[-20, -76, 15, 7], [4, -90, 18, 8], [18, -82, 14, 7]]) {
-        ctx.beginPath();
-        ctx.ellipse(pl.x + lx, pl.y + ly, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Subtle winter plum blossoms nestled in the bonsai
-      ctx.fillStyle = '#f9a8d4';
-      for (const [bx, by] of [[-14, -76], [8, -92], [18, -81]]) {
-        ctx.beginPath();
-        ctx.arc(pl.x + bx, pl.y + by, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Pale-jade Goryeo celadon ceramic planter (청자 화분)
-      ctx.fillStyle = '#84ada0';
-      ctx.strokeStyle = '#496e63';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(pl.x - 22, pl.y - 42);
-      ctx.lineTo(pl.x + 22, pl.y - 42);
-      ctx.lineTo(pl.x + 15, pl.y);
-      ctx.lineTo(pl.x - 15, pl.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#9ec4b8';
-      ctx.fillRect(pl.x - 24, pl.y - 46, 48, 6);
-      ctx.strokeRect(pl.x - 24, pl.y - 46, 48, 6);
-    } else {
-      ctx.fillStyle = '#4e8a5c';
-      ctx.beginPath();
-      ctx.ellipse(pl.x - 16, pl.y - 72, 10, 26, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(pl.x + 16, pl.y - 72, 10, 26, 0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(pl.x, pl.y - 84, 10, 28, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#c26d48';
-      ctx.beginPath();
-      ctx.moveTo(pl.x - 20, pl.y - 44);
-      ctx.lineTo(pl.x + 20, pl.y - 44);
-      ctx.lineTo(pl.x + 14, pl.y);
-      ctx.lineTo(pl.x - 14, pl.y);
-      ctx.closePath();
-      ctx.fill();
-    }
+  // 3 & 4a. Prerendered static potted plants & static furniture chunks
+  for (const chunk of worldCache.furnitureChunks) {
+    if (chunk.end < viewLeft || chunk.start > viewRight) continue;
+    ctx.drawImage(chunk.canvas, chunk.start, 0, chunk.w, WORLD_H);
   }
 
-  // 4. Platforms & Furniture
+  // 4b. Dynamic / Animated Platforms & Furniture (viewport-culled)
   for (const p of platforms) {
+    if (!DYNAMIC_PLATFORM_TYPES.has(p.type)) continue;
+    if (p.x + p.w + 80 < viewLeft || p.x - 80 > viewRight) continue;
     drawPlatform(p, isChristmas, isLunar);
   }
 
-  // 5. Golden Millet Perch Goal
+  // 5. Golden Millet Perch Goal (viewport-culled)
+  if (goal.x + 140 >= viewLeft && goal.x - 140 <= viewRight) {
   ctx.save();
   ctx.translate(goal.x, goal.y + 30);
   const glow = ctx.createRadialGradient(0, -10, 8, 0, -10, 74);
@@ -899,10 +1015,11 @@ function render() {
     ctx.restore();
   }
   ctx.restore();
+  }
 
-  // 6. Floating Golden Millet Collectibles
+  // 6. Floating Golden Millet Collectibles (viewport-culled)
   for (const m of millets) {
-    if (m.collected) continue;
+    if (m.collected || m.x + 24 < viewLeft || m.x - 24 > viewRight) continue;
     const bob = Math.sin(game.time * 4 + m.bobOffset) * 4;
     ctx.save();
     ctx.translate(m.x, m.y + bob);
@@ -922,9 +1039,9 @@ function render() {
     ctx.restore();
   }
 
-  // 7. Interactive Metal Window Latches
+  // 7. Interactive Metal Window Latches (viewport-culled)
   for (const l of latches) {
-    if (l.inSink) continue;
+    if (l.inSink || l.x + l.w + 20 < viewLeft || l.x - 20 > viewRight) continue;
     ctx.save();
     ctx.translate(l.x + l.w / 2, l.y + l.h / 2);
     ctx.rotate(l.rot);
@@ -1062,9 +1179,9 @@ function render() {
     ctx.restore();
   }
 
-  // 8. Enemies (Rolling Dust Balls & Big Dust Bunny Boss)
+  // 8. Enemies (Rolling Dust Balls & Big Dust Bunny Boss, viewport-culled)
   for (const e of enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.x + e.r * 2 < viewLeft || e.x - e.r * 2 > viewRight) continue;
     ctx.save();
     ctx.translate(e.x, e.y);
 
@@ -1229,8 +1346,9 @@ function render() {
     );
   }
 
-  // 10. Particles
+  // 10. Particles (viewport-culled)
   for (const pt of particles) {
+    if (pt.x + 30 < viewLeft || pt.x - 30 > viewRight) continue;
     const alpha = Math.max(0, pt.life / pt.maxLife);
     ctx.save();
     ctx.globalAlpha = alpha;

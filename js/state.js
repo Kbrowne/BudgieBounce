@@ -120,6 +120,7 @@ function loadLevel(idx) {
   goal.x = lvl.goalPos.x;
   goal.y = lvl.goalPos.y;
   resetLevelObjects();
+  if (typeof invalidateWorldCache === 'function') invalidateWorldCache();
 }
 
 function resetLevelObjects() {
