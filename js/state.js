@@ -7,14 +7,17 @@ let decorPlants = levels[0].decorPlants;
 let millets = [];
 let enemies = [];
 let latches = [];
+let pushablePlants = [];
 let blindCords = [];
 let blindRails = [];
 let particles = [];
-let secretKey = { active: false, collected: false, x: 0, y: 0, baseY: 0, vy: 0 };
+let secretKey = { active: false, collected: false, x: 0, y: 0, baseY: 0, vy: 0, unlockType: 'christmas' };
 let christmasUnlocked = false;
+let lunarUnlocked = false;
 let levelBestStars = {};
 try {
   christmasUnlocked = localStorage.getItem('budgieBounce_christmasUnlocked') === 'true';
+  lunarUnlocked = localStorage.getItem('budgieBounce_lunarUnlocked') === 'true';
   const savedStars = localStorage.getItem('budgieBounce_levelStars');
   if (savedStars) levelBestStars = JSON.parse(savedStars) || {};
 } catch (_) {}
@@ -58,14 +61,23 @@ function showSecretToast(message) {
   }, 4200);
 }
 
+function isLevelUnlocked(lvl) {
+  if (!lvl || !lvl.secret) return true;
+  if (lvl.secretType === 'lunar') return lunarUnlocked;
+  return christmasUnlocked;
+}
+
 function updateSecretLevelUI() {
-  const btn = document.getElementById('lvl4-btn');
-  if (!btn) return;
-  if (christmasUnlocked) {
-    btn.classList.remove('hidden');
-  } else {
-    btn.classList.add('hidden');
-  }
+  levels.forEach((lvl, i) => {
+    if (!lvl.secret) return;
+    const btn = document.getElementById(`lvl${i + 1}-btn`);
+    if (!btn) return;
+    if (isLevelUnlocked(lvl)) {
+      btn.classList.remove('hidden');
+    } else {
+      btn.classList.add('hidden');
+    }
+  });
 }
 
 function unlockChristmasLevel() {
@@ -82,9 +94,24 @@ function unlockChristmasLevel() {
   }
 }
 
+function unlockLunarLevel() {
+  const wasUnlocked = lunarUnlocked;
+  lunarUnlocked = true;
+  try {
+    localStorage.setItem('budgieBounce_lunarUnlocked', 'true');
+  } catch (_) {}
+  updateSecretLevelUI();
+  if (!wasUnlocked) {
+    showSecretToast('🔑 Secret Key Found! Secret Lunar New Year Level Unlocked! 🏮');
+  } else {
+    showSecretToast('🔑 Secret Key Found! +500 Bonus!');
+  }
+}
+
 function loadLevel(idx) {
   currentLevelIndex = idx;
   const lvl = levels[currentLevelIndex];
+  WORLD_W = lvl.worldW || DEFAULT_WORLD_W;
   rooms = lvl.rooms;
   platforms = lvl.platforms;
   decorWindows = lvl.decorWindows;
@@ -96,6 +123,33 @@ function loadLevel(idx) {
 
 function resetLevelObjects() {
   const lvl = levels[currentLevelIndex];
+  platforms = lvl.platforms.map(p => {
+    if (p.type === 'picture_frame') {
+      const frameH = 78;
+      const mantel = lvl.platforms.find(
+        fp => fp.type === 'fireplace' && p.x + p.w > fp.x && p.x < fp.x + fp.w && fp.y >= p.y + frameH
+      );
+      return {
+        ...p,
+        baseX: p.x,
+        baseY: p.y,
+        frameH,
+        landY: mantel ? mantel.y : FLOOR_Y,
+        frameState: 'hanging',
+        shakeTimer: 0,
+        shakeDuration: 2.5,
+        rattleCooldown: 0,
+        shakeOffsetX: 0,
+        shakeOffsetY: 0,
+        vy: 0,
+        rot: 0,
+        vrot: 0,
+        tiltDir: (Math.floor(p.x / 10) % 2 === 0 ? 1 : -1)
+      };
+    }
+    return { ...p };
+  });
+
   millets = lvl.milletCoords.map(([x, y], idx) => ({
     x, y, collected: false, bobOffset: idx * 0.5
   }));
@@ -126,7 +180,29 @@ function resetLevelObjects() {
     };
   });
 
-  secretKey = { active: false, collected: false, x: 0, y: 0, baseY: 0, vy: 0 };
+  pushablePlants = (lvl.pushablePlants || []).map(pp => {
+    const surface = lvl.platforms.find(
+      p => pp.x + pp.w > p.x && pp.x < p.x + p.w && Math.abs(p.y - (pp.y + pp.h)) <= 12
+    );
+    const homeY = surface ? surface.y : pp.y + pp.h;
+    return {
+      x: pp.x,
+      y: surface ? surface.y - pp.h : pp.y,
+      w: pp.w || 32,
+      h: pp.h || 48,
+      vx: 0,
+      vy: 0,
+      grounded: true,
+      fallen: false,
+      tipped: false,
+      homeY,
+      rot: 0,
+      fallDir: 1,
+      unlocks: pp.unlocks || 'lunar'
+    };
+  });
+
+  secretKey = { active: false, collected: false, x: 0, y: 0, baseY: 0, vy: 0, unlockType: 'christmas' };
 
   blindCords = decorWindows.map(w => ({
     x: w.x + w.w - 14,
@@ -146,9 +222,13 @@ function resetLevelObjects() {
     const maxY = w.y + w.h - 38;
     const midY = (minY + maxY) / 2;
     const amp = Math.max(12, (maxY - minY) / 2);
+    const mode = w.blindMode || 'oscillate';
     const speed = w.blindSpeed || (1.15 + idx * 0.12);
     const phase = w.blindPhase !== undefined ? w.blindPhase : idx * 1.35;
-    const startY = midY + Math.sin(game.time * speed + phase) * amp;
+    const dropSpeed = w.dropSpeed || 74;
+    const startY = mode === 'drop'
+      ? minY
+      : midY + Math.sin(game.time * speed + phase) * amp;
     return {
       x: w.x + 6,
       y: startY,
@@ -160,8 +240,10 @@ function resetLevelObjects() {
       maxY,
       midY,
       amp,
+      mode,
       speed,
       phase,
+      dropSpeed,
       window: w
     };
   });
@@ -200,13 +282,21 @@ function splitBossDustBunny(boss) {
 }
 
 function grantChristmasHatIfFirst() {
-  if (levels[currentLevelIndex].id === 4 && !player.hasSantaHat) {
+  const lvlId = levels[currentLevelIndex].id;
+  if (lvlId === 4 && !player.hasSantaHat) {
     player.hasSantaHat = true;
     const pcx = player.x + player.w / 2;
     const pcy = player.y;
     spawnParticles(pcx, pcy, 12, '#ef4444', 120, 4.5, 90, 'sparkle');
     spawnParticles(pcx, pcy, 10, '#ffffff', 110, 4, 80, 'sparkle');
     showSecretToast('🎅 Budgie put on a festive Santa Hat!');
+  } else if (lvlId === 6 && !player.hasLunarHat) {
+    player.hasLunarHat = true;
+    const pcx = player.x + player.w / 2;
+    const pcy = player.y;
+    spawnParticles(pcx, pcy, 12, '#dc2626', 120, 4.5, 90, 'sparkle');
+    spawnParticles(pcx, pcy, 12, '#facc15', 115, 4.5, 80, 'sparkle');
+    showSecretToast('🏮 Budgie put on a lucky Lunar New Year Cap!');
   }
 }
 
@@ -231,7 +321,8 @@ const player = {
   hp: 3, maxHp: 3,
   flapCooldown: 0,
   cordCooldown: 0,
-  hasSantaHat: false
+  hasSantaHat: false,
+  hasLunarHat: false
 };
 
 const game = {
@@ -315,6 +406,7 @@ function startGame(levelIdx = currentLevelIndex) {
   player.invuln = 0;
   player.hp = 3;
   player.hasSantaHat = false;
+  player.hasLunarHat = false;
 
   game.score = 0;
   game.milletCollected = 0;
@@ -384,11 +476,16 @@ function endGame(type) {
     AudioEngine.win();
     const bonus = game.milletCollected === millets.length ? 1000 : 0;
     game.score += 500 + bonus;
-    document.getElementById('end-emoji').textContent = levels[currentLevelIndex].id === 4 ? '🎄' : '🏆';
-    document.getElementById('end-title').textContent = levels[currentLevelIndex].id === 4 ? 'Merry Christmas!' : 'Quest Complete!';
-    document.getElementById('end-subtitle').textContent = levels[currentLevelIndex].id === 4
+    const curId = levels[currentLevelIndex].id;
+    document.getElementById('end-emoji').textContent = curId === 4 ? '🎄' : (curId === 6 ? '🏮' : '🏆');
+    document.getElementById('end-title').textContent = curId === 4
+      ? 'Merry Christmas!'
+      : (curId === 6 ? 'Happy Lunar New Year!' : 'Quest Complete!');
+    document.getElementById('end-subtitle').textContent = curId === 4
       ? (bonus ? '100% Holiday Millet! Festive Master Budgie!' : 'You rang the Holiday Bell on the Golden Perch!')
-      : (bonus ? '100% Millet Collected! Master Budgie!' : 'You reached the Golden Millet Perch!');
+      : (curId === 6
+        ? (bonus ? '100% Lucky Millet! Fortune Master Budgie!' : 'You rang the Golden Bell under the Lunar Lanterns!')
+        : (bonus ? '100% Millet Collected! Master Budgie!' : 'You reached the Golden Millet Perch!'));
 
     // Evaluate & render 5-Star Rating
     const starResult = evaluateLevelStars();
@@ -434,10 +531,12 @@ function endGame(type) {
     });
     starsSection.classList.remove('hidden');
 
-    const nextLvl = levels[currentLevelIndex + 1];
-    if (nextLvl && (!nextLvl.secret || christmasUnlocked)) {
+    const nextIdx = levels.findIndex((l, idx) => idx > currentLevelIndex && isLevelUnlocked(l));
+    const nextLvl = nextIdx >= 0 ? levels[nextIdx] : null;
+    if (nextLvl) {
+      const secretIcon = nextLvl.secretType === 'lunar' ? '🏮' : '🎄';
       nextBtn.textContent = nextLvl.secret
-        ? `Secret Level: ${nextLvl.name} 🎄 →`
+        ? `Secret Level: ${nextLvl.name} ${secretIcon} →`
         : `Next Level: ${nextLvl.name} →`;
       nextBtn.classList.remove('hidden');
     } else {

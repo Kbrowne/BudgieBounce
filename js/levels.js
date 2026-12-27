@@ -40,20 +40,18 @@ const levels = [
       // Kitchen & Window Nook
       { x: 2860, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
       { x: 3060, y: 640, w: 220, h: 24, type: 'cabinet' },
-      { x: 3330, y: 540, w: 150, h: 18, type: 'shelf_high' },
-      { x: 3140, y: 430, w: 160, h: 18, type: 'shelf_high' },
-      { x: 3500, y: 630, w: 200, h: 22, type: 'window_ledge' },
+      { x: 3300, y: 560, w: 180, h: 20, type: 'window_ledge' },
       { x: 3520, y: 390, w: 230, h: 26, type: 'goal_perch' }
     ],
     decorWindows: [
       { x: 650, y: 340, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.1, blindPhase: 0.2 },
-      { x: 2550, y: 290, w: 220, h: 240, blindTone: 'white', blindSpeed: 1.25, blindPhase: 1.8 },
-      { x: 3470, y: 380, w: 260, h: 250, blindTone: 'cream', blindSpeed: 1.35, blindPhase: 3.1 }
+      { x: 2550, y: 290, w: 220, h: 240, blindTone: 'white', blindMode: 'drop', dropSpeed: 68 },
+      { x: 3290, y: 320, w: 200, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 74 }
     ],
     decorPlants: [
       { x: 80, y: FLOOR_Y }, { x: 910, y: FLOOR_Y },
       { x: 1960, y: FLOOR_Y }, { x: 2790, y: FLOOR_Y },
-      { x: 3390, y: FLOOR_Y }
+      { x: 3570, y: FLOOR_Y }
     ],
     milletCoords: [
       [230, 685], [460, 648], [520, 648], [580, 648],
@@ -67,7 +65,7 @@ const levels = [
       [2515, 670], [2660, 490], [2660, 345], [2325, 400],
       [2100, 320], [2530, 290],
       [2930, 315], [3120, 600], [3210, 600],
-      [3405, 500], [3220, 390], [3560, 590], [3640, 590]
+      [3390, 520], [3390, 380], [3600, 775]
     ],
     enemies: [
       { x: 520, y: FLOOR_Y - 18, vx: 86, r: 18, minX: 330, maxX: 880 },
@@ -82,7 +80,8 @@ const levels = [
     ],
     latches: [
       { x: 750, y: 562 },
-      { x: 2660, y: 512 }
+      { x: 2660, y: 512 },
+      { x: 3380, y: 542 }
     ],
     goalPos: { x: 3635, y: 325 }
   },
@@ -123,9 +122,9 @@ const levels = [
     ],
     decorWindows: [
       { x: 660, y: 310, w: 220, h: 240, blindTone: 'white', blindSpeed: 1.3, blindPhase: 0.4 },
-      { x: 1460, y: 280, w: 250, h: 240, blindTone: 'cream', blindSpeed: 1.45, blindPhase: 2.0 },
+      { x: 1460, y: 280, w: 250, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 74 },
       { x: 2460, y: 180, w: 220, h: 220, blindTone: 'white', blindSpeed: 1.55, blindPhase: 3.5 },
-      { x: 2860, y: 380, w: 220, h: 240, blindTone: 'cream', blindSpeed: 1.65, blindPhase: 5.0 }
+      { x: 2860, y: 380, w: 220, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 78 }
     ],
     decorPlants: [
       { x: 70, y: FLOOR_Y }, { x: 920, y: FLOOR_Y },
@@ -155,6 +154,9 @@ const levels = [
       { x: 1580, y: 502 },
       { x: 2570, y: 382 },
       { x: 2970, y: 602 }
+    ],
+    pushablePlants: [
+      { x: 3295, y: 492, w: 32, h: 48, unlocks: 'lunar' }
     ],
     goalPos: { x: 3635, y: 295 }
   },
@@ -205,15 +207,14 @@ const levels = [
       { x: 3060, y: 675, w: 240, h: 22, type: 'white_cabinet' },
       { x: 3140, y: 580, w: 160, h: 18, type: 'shelf_high' },
       { x: 3110, y: 480, w: 180, h: 20, type: 'white_upper_cabinet' },
+      { x: 3345, y: 430, w: 110, h: 18, type: 'shelf_high' },
       { x: 3470, y: 675, w: 260, h: 22, type: 'white_cabinet' },
-      { x: 3470, y: 590, w: 260, h: 20, type: 'window_ledge' },
       { x: 3520, y: 365, w: 230, h: 26, type: 'goal_perch' }
     ],
     decorWindows: [
-      { x: 680, y: 325, w: 220, h: 230, blindTone: 'white', blindSpeed: 1.5, blindPhase: 0.7 },
+      { x: 680, y: 325, w: 220, h: 230, blindTone: 'white', blindMode: 'drop', dropSpeed: 78 },
       { x: 1300, y: 300, w: 250, h: 220, blindTone: 'cream', blindSpeed: 1.6, blindPhase: 2.3 },
-      { x: 2580, y: 300, w: 210, h: 230, blindTone: 'white', blindSpeed: 1.75, blindPhase: 3.9 },
-      { x: 3470, y: 350, w: 260, h: 240, blindTone: 'cream', blindSpeed: 1.85, blindPhase: 5.2 }
+      { x: 2580, y: 300, w: 210, h: 230, blindTone: 'white', blindMode: 'drop', dropSpeed: 82 }
     ],
     decorPlants: [
       { x: 70, y: FLOOR_Y }, { x: 930, y: FLOOR_Y },
@@ -228,7 +229,7 @@ const levels = [
       [2045, 450], [2235, 415], [2425, 450],
       [2685, 490], [2685, 355], [2640, 635], [2730, 635],
       [2930, 315], [3140, 635], [3230, 635], [3200, 440],
-      [3560, 550], [3640, 550], [3600, 445]
+      [3400, 390], [3560, 635], [3640, 635]
     ],
     enemies: [
       { x: 520, y: 659, vx: 66, r: 16, minX: 420, maxX: 610 },
@@ -243,10 +244,110 @@ const levels = [
     latches: [
       { x: 780, y: 537 },
       { x: 1411, y: 502 },
-      { x: 2685, y: 512 },
-      { x: 3580, y: 572 }
+      { x: 2685, y: 512 }
     ],
     goalPos: { x: 3635, y: 300 }
+  },
+  {
+    id: 5,
+    name: 'Study',
+    worldW: 4800,
+    rooms: [
+      { name: 'Reading Corner', start: 0, end: 960, wall: '#d8e4d4', trim: '#b4c8ae' },
+      { name: 'Writing Desk', start: 960, end: 1920, wall: '#d2dfcb', trim: '#abbf9f' },
+      { name: 'Library Alcove', start: 1920, end: 2880, wall: '#c7dbd0', trim: '#9ebba9' },
+      { name: 'Map & Globe Gallery', start: 2880, end: 3840, wall: '#c9dfda', trim: '#a1c1ba' },
+      { name: "Scholar's Bay", start: 3840, end: 4800, wall: '#dde7d5', trim: '#b9caa9' }
+    ],
+    platforms: [
+      { x: 0, y: FLOOR_Y, w: 4800, h: 120, type: 'floor' },
+      // 1. Reading Corner
+      { x: 185, y: 710, w: 135, h: 24, type: 'leather_armchair', seatH: 86 },
+      { x: 380, y: 635, w: 78, h: 20, type: 'globe_stand' },
+      { x: 510, y: 555, w: 165, h: 22, type: 'standing_bookcase' },
+      { x: 510, y: 455, w: 165, h: 18, type: 'dark_bookshelf' },
+      { x: 250, y: 490, w: 155, h: 18, type: 'picture_frame' },
+      { x: 55, y: 410, w: 150, h: 18, type: 'dark_bookshelf' },
+      { x: 740, y: 550, w: 180, h: 20, type: 'window_ledge' },
+      // 2. Writing Desk
+      { x: 980, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
+      { x: 1150, y: 725, w: 78, h: 18, type: 'desk_chair' },
+      { x: 1255, y: 650, w: 250, h: 24, type: 'study_desk' },
+      { x: 1300, y: 490, w: 165, h: 18, type: 'picture_frame' },
+      { x: 1130, y: 400, w: 145, h: 18, type: 'dark_bookshelf' },
+      { x: 1555, y: 615, w: 78, h: 20, type: 'globe_stand' },
+      { x: 1675, y: 530, w: 190, h: 20, type: 'window_ledge' },
+      // 3. Library Alcove
+      { x: 1960, y: 590, w: 115, h: 22, type: 'filing_cabinet' },
+      { x: 2135, y: 510, w: 175, h: 18, type: 'dark_bookshelf' },
+      { x: 2135, y: 405, w: 175, h: 18, type: 'dark_bookshelf' },
+      { x: 2385, y: 455, w: 86, h: 22, type: 'grandfather_clock' },
+      { x: 2350, y: 315, w: 155, h: 18, type: 'picture_frame' },
+      { x: 2540, y: 545, w: 165, h: 22, type: 'standing_bookcase' },
+      { x: 2540, y: 440, w: 165, h: 18, type: 'dark_bookshelf' },
+      { x: 2735, y: 710, w: 125, h: 24, type: 'leather_armchair', seatH: 86 },
+      // 4. Map & Globe Gallery
+      { x: 2900, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
+      { x: 3090, y: 675, w: 78, h: 20, type: 'globe_stand' },
+      { x: 3215, y: 530, w: 200, h: 20, type: 'window_ledge' },
+      { x: 3485, y: 650, w: 240, h: 24, type: 'study_desk' },
+      { x: 3745, y: 725, w: 78, h: 18, type: 'desk_chair' },
+      { x: 3520, y: 470, w: 165, h: 18, type: 'picture_frame' },
+      { x: 3720, y: 385, w: 155, h: 18, type: 'dark_bookshelf' },
+      // 5. Scholar's Bay
+      { x: 3915, y: 590, w: 115, h: 22, type: 'filing_cabinet' },
+      { x: 4095, y: 495, w: 86, h: 22, type: 'grandfather_clock' },
+      { x: 4240, y: 530, w: 180, h: 20, type: 'window_ledge' },
+      { x: 4555, y: 590, w: 150, h: 22, type: 'standing_bookcase' },
+      { x: 4510, y: 365, w: 230, h: 26, type: 'goal_perch' }
+    ],
+    decorWindows: [
+      { x: 730, y: 310, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.65, blindPhase: 0.3 },
+      { x: 1665, y: 295, w: 210, h: 235, blindTone: 'white', blindMode: 'drop', dropSpeed: 82 },
+      { x: 3205, y: 295, w: 220, h: 235, blindTone: 'cream', blindSpeed: 1.85, blindPhase: 1.5 },
+      { x: 4230, y: 295, w: 200, h: 235, blindTone: 'white', blindMode: 'drop', dropSpeed: 86 }
+    ],
+    decorPlants: [
+      { x: 45, y: FLOOR_Y }, { x: 940, y: FLOOR_Y },
+      { x: 1915, y: FLOOR_Y }, { x: 2875, y: FLOOR_Y },
+      { x: 3875, y: FLOOR_Y }, { x: 4755, y: FLOOR_Y }
+    ],
+    milletCoords: [
+      // Reading Corner
+      [252, 670], [419, 595], [560, 515], [630, 515], [592, 415],
+      [328, 450], [100, 370], [160, 370], [830, 510], [830, 365],
+      // Writing Desk
+      [1050, 315], [1189, 685], [1340, 610], [1425, 610],
+      [1382, 450], [1202, 360], [1594, 575], [1770, 490], [1770, 350],
+      // Library Alcove
+      [2018, 550], [2185, 470], [2265, 470], [2222, 365],
+      [2428, 415], [2428, 275], [2622, 505], [2622, 400], [2798, 670],
+      // Map & Globe Gallery
+      [2970, 315], [3129, 635], [3315, 490], [3315, 350],
+      [3565, 610], [3655, 610], [3784, 685], [3602, 430], [3798, 345],
+      // Scholar's Bay
+      [3972, 550], [4138, 455], [4330, 490], [4330, 350],
+      [4460, 395], [4595, 550], [4665, 550]
+    ],
+    enemies: [
+      { x: 520, y: FLOOR_Y - 18, vx: 95, r: 18, minX: 330, maxX: 890 },
+      { x: 590, y: 539, vx: 66, r: 16, minX: 525, maxX: 660 },
+      { x: 1380, y: 634, vx: 72, r: 16, minX: 1275, maxX: 1485 },
+      { x: 1480, y: FLOOR_Y - 18, vx: -102, r: 18, minX: 1080, maxX: 1860 },
+      { x: 2220, y: 494, vx: 68, r: 16, minX: 2150, maxX: 2295 },
+      // Big Dust Bunny Boss patrolling the Library Alcove floor!
+      { x: 2380, y: FLOOR_Y - 38, vx: -72, r: 38, minX: 2095, maxX: 2705, isBoss: true },
+      { x: 3380, y: FLOOR_Y - 18, vx: 105, r: 18, minX: 3040, maxX: 3730 },
+      { x: 3605, y: 634, vx: -75, r: 16, minX: 3505, maxX: 3705 },
+      { x: 4380, y: FLOOR_Y - 18, vx: -108, r: 18, minX: 4050, maxX: 4680 }
+    ],
+    latches: [
+      { x: 820, y: 532 },
+      { x: 1760, y: 512 },
+      { x: 3305, y: 512 },
+      { x: 4320, y: 512 }
+    ],
+    goalPos: { x: 4625, y: 300 }
   },
   {
     id: 4,
@@ -288,15 +389,15 @@ const levels = [
       { x: 2890, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
       { x: 3070, y: 685, w: 230, h: 26, type: 'festive_sofa', seatH: 109 },
       { x: 3340, y: 590, w: 140, h: 18, type: 'shelf_high' },
-      { x: 3150, y: 475, w: 170, h: 18, type: 'shelf_high' },
-      { x: 3480, y: 610, w: 240, h: 22, type: 'window_ledge' },
+      { x: 3150, y: 495, w: 170, h: 18, type: 'shelf_high' },
+      { x: 3365, y: 425, w: 100, h: 18, type: 'shelf_high' },
+      { x: 3565, y: 720, w: 95, h: 20, type: 'gift_stack', color: '#15803d', ribbon: '#fbbf24' },
       { x: 3520, y: 360, w: 230, h: 26, type: 'goal_perch' }
     ],
     decorWindows: [
       { x: 680, y: 340, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.6, blindPhase: 0.5 },
-      { x: 1680, y: 320, w: 190, h: 240, blindTone: 'white', blindSpeed: 1.75, blindPhase: 2.1 },
-      { x: 2630, y: 300, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.85, blindPhase: 3.7 },
-      { x: 3470, y: 360, w: 260, h: 250, blindTone: 'white', blindSpeed: 1.95, blindPhase: 5.1 }
+      { x: 1680, y: 320, w: 190, h: 240, blindTone: 'white', blindMode: 'drop', dropSpeed: 82 },
+      { x: 2630, y: 300, w: 200, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 88 }
     ],
     decorPlants: [
       { x: 75, y: FLOOR_Y }, { x: 915, y: FLOOR_Y },
@@ -312,7 +413,7 @@ const levels = [
       [2010, 315], [2152, 685], [2290, 595], [2360, 595], [2430, 595],
       [2572, 685], [2360, 450], [2730, 500], [2730, 355], [2505, 330],
       [2960, 315], [3140, 645], [3230, 645], [3410, 550],
-      [3235, 435], [3560, 570], [3640, 570], [3600, 455]
+      [3235, 455], [3415, 385], [3590, 680], [3645, 680]
     ],
     enemies: [
       { x: 405, y: 634, vx: 66, r: 16, minX: 310, maxX: 500 },
@@ -327,8 +428,91 @@ const levels = [
     latches: [
       { x: 765, y: 562 },
       { x: 1760, y: 542 },
-      { x: 2715, y: 522 },
-      { x: 3580, y: 592 }
+      { x: 2715, y: 522 }
+    ],
+    goalPos: { x: 3635, y: 295 }
+  },
+  {
+    id: 6,
+    name: 'Lunar New Year',
+    secret: true,
+    secretType: 'lunar',
+    rooms: [
+      { name: 'Lantern Hall', start: 0, end: 960, wall: '#f7ebd4', trim: '#dfbe8a' },
+      { name: 'Banquet Room', start: 960, end: 1920, wall: '#f6e2dc', trim: '#dfb4a8' },
+      { name: 'Tea Pavilion', start: 1920, end: 2880, wall: '#e5efe4', trim: '#bdd3bc' },
+      { name: 'Firework Terrace', start: 2880, end: 3840, wall: '#f5e8ce', trim: '#dab982' }
+    ],
+    platforms: [
+      { x: 0, y: FLOOR_Y, w: WORLD_W, h: 120, type: 'floor' },
+      // Lantern Hall
+      { x: 160, y: 735, w: 92, h: 20, type: 'red_envelope_stack' },
+      { x: 295, y: 650, w: 210, h: 24, type: 'lacquer_cabinet' },
+      { x: 555, y: 590, w: 82, h: 20, type: 'plum_blossom_stand' },
+      { x: 330, y: 495, w: 170, h: 18, type: 'picture_frame' },
+      { x: 120, y: 425, w: 160, h: 18, type: 'dragon_shelf' },
+      { x: 700, y: 560, w: 180, h: 20, type: 'window_ledge' },
+      // Banquet Room
+      { x: 980, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
+      { x: 1150, y: 730, w: 88, h: 20, type: 'red_envelope_stack' },
+      { x: 1275, y: 640, w: 290, h: 24, type: 'banquet_table' },
+      { x: 1600, y: 730, w: 88, h: 20, type: 'red_envelope_stack' },
+      { x: 1280, y: 495, w: 175, h: 18, type: 'dragon_shelf' },
+      { x: 1495, y: 410, w: 165, h: 18, type: 'picture_frame' },
+      { x: 1700, y: 540, w: 180, h: 20, type: 'window_ledge' },
+      // Tea Pavilion
+      { x: 1940, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
+      { x: 2120, y: 660, w: 210, h: 22, type: 'lunar_screen' },
+      { x: 2385, y: 570, w: 82, h: 20, type: 'plum_blossom_stand' },
+      { x: 2170, y: 470, w: 180, h: 18, type: 'dragon_shelf' },
+      { x: 2410, y: 390, w: 170, h: 18, type: 'dragon_shelf' },
+      { x: 2640, y: 540, w: 180, h: 20, type: 'window_ledge' },
+      // Firework Terrace
+      { x: 2890, y: 360, w: 140, h: 24, type: 'door_frame', height: 460 },
+      { x: 3075, y: 655, w: 210, h: 24, type: 'lacquer_cabinet' },
+      { x: 3330, y: 575, w: 82, h: 20, type: 'plum_blossom_stand' },
+      { x: 3145, y: 485, w: 160, h: 18, type: 'dragon_shelf' },
+      { x: 3360, y: 425, w: 105, h: 18, type: 'dragon_shelf' },
+      { x: 3565, y: 725, w: 96, h: 20, type: 'red_envelope_stack' },
+      { x: 3520, y: 360, w: 230, h: 26, type: 'goal_perch' }
+    ],
+    decorWindows: [
+      { x: 690, y: 320, w: 200, h: 240, blindTone: 'cream', blindSpeed: 1.65, blindPhase: 0.4 },
+      { x: 1690, y: 300, w: 200, h: 240, blindTone: 'white', blindMode: 'drop', dropSpeed: 84 },
+      { x: 2630, y: 300, w: 200, h: 240, blindTone: 'cream', blindMode: 'drop', dropSpeed: 88 }
+    ],
+    decorPlants: [
+      { x: 75, y: FLOOR_Y }, { x: 920, y: FLOOR_Y },
+      { x: 1905, y: FLOOR_Y }, { x: 2850, y: FLOOR_Y },
+      { x: 3465, y: FLOOR_Y }
+    ],
+    milletCoords: [
+      // Lantern Hall
+      [206, 695], [360, 610], [440, 610], [596, 550],
+      [415, 455], [200, 385], [790, 520], [790, 375],
+      // Banquet Room
+      [1050, 315], [1194, 690], [1355, 600], [1420, 600], [1485, 600],
+      [1644, 690], [1368, 455], [1578, 370], [1790, 500], [1790, 355],
+      // Tea Pavilion
+      [2010, 315], [2185, 620], [2265, 620], [2426, 530],
+      [2260, 430], [2495, 350], [2730, 500], [2730, 355],
+      // Firework Terrace
+      [2960, 315], [3140, 615], [3225, 615], [3371, 535],
+      [3225, 445], [3412, 385], [3590, 685], [3640, 685]
+    ],
+    enemies: [
+      { x: 520, y: FLOOR_Y - 18, vx: 94, r: 18, minX: 310, maxX: 880 },
+      { x: 1415, y: 624, vx: 74, r: 16, minX: 1295, maxX: 1545 },
+      // Big Lunar New Year Dust Bunny Boss patrolling the Banquet Room floor!
+      { x: 1440, y: FLOOR_Y - 38, vx: -74, r: 38, minX: 1120, maxX: 1860, isBoss: true },
+      { x: 2225, y: 644, vx: 72, r: 16, minX: 2140, maxX: 2310 },
+      { x: 2540, y: FLOOR_Y - 18, vx: 98, r: 18, minX: 2120, maxX: 2840 },
+      { x: 3320, y: FLOOR_Y - 18, vx: -106, r: 18, minX: 3040, maxX: 3720 }
+    ],
+    latches: [
+      { x: 780, y: 542 },
+      { x: 1780, y: 522 },
+      { x: 2720, y: 522 }
     ],
     goalPos: { x: 3635, y: 295 }
   }

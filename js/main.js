@@ -12,13 +12,17 @@ function gameLoop(now) {
 
 function selectLevelButton(idx) {
   currentLevelIndex = idx;
-  const ids = ['lvl1-btn', 'lvl2-btn', 'lvl3-btn', 'lvl4-btn'];
-  ids.forEach((id, i) => {
-    const el = document.getElementById(id);
+  levels.forEach((lvl, i) => {
+    const el = document.getElementById(`lvl${i + 1}-btn`);
     if (!el) return;
-    const hiddenCls = (i === 3 && !christmasUnlocked) ? 'hidden ' : '';
+    const unlocked = isLevelUnlocked(lvl);
+    const hiddenCls = (lvl.secret && !unlocked) ? 'hidden ' : '';
     const baseTile = 'level-select-btn w-[104px] h-[104px] p-2 rounded-2xl border-2 cursor-pointer flex flex-col items-center justify-center gap-1 leading-tight transition-all ';
-    if (i === 3) {
+    if (lvl.secret && lvl.secretType === 'lunar') {
+      el.className = hiddenCls + baseTile + (i === idx
+        ? 'border-[#b45309] bg-red-300 text-red-950 shadow-md -translate-y-0.5'
+        : 'border-[#b45309] bg-red-100 text-red-900 hover:bg-red-200/80');
+    } else if (lvl.secret) {
       el.className = hiddenCls + baseTile + (i === idx
         ? 'border-[#7f1d1d] bg-emerald-300 text-[#14532d] shadow-md -translate-y-0.5'
         : 'border-[#7f1d1d] bg-emerald-100 text-emerald-900 hover:bg-emerald-200/80');
@@ -29,11 +33,13 @@ function selectLevelButton(idx) {
     }
   });
 }
-document.getElementById('lvl1-btn').addEventListener('click', () => selectLevelButton(0));
-document.getElementById('lvl2-btn').addEventListener('click', () => selectLevelButton(1));
-document.getElementById('lvl3-btn').addEventListener('click', () => selectLevelButton(2));
-document.getElementById('lvl4-btn').addEventListener('click', () => {
-  if (christmasUnlocked) selectLevelButton(3);
+levels.forEach((lvl, i) => {
+  const btn = document.getElementById(`lvl${i + 1}-btn`);
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    if (!isLevelUnlocked(lvl)) return;
+    selectLevelButton(i);
+  });
 });
 function openInstructions() {
   document.getElementById('start-overlay').classList.add('hidden');
@@ -50,9 +56,8 @@ document.getElementById('instructions-back-btn').addEventListener('click', () =>
 document.getElementById('restart-btn').addEventListener('click', () => startGame(currentLevelIndex));
 document.getElementById('end-title-btn').addEventListener('click', () => returnToTitle());
 document.getElementById('next-level-btn').addEventListener('click', () => {
-  const nextIdx = Math.min(levels.length - 1, currentLevelIndex + 1);
-  if (levels[nextIdx].secret && !christmasUnlocked) return;
-  startGame(nextIdx);
+  const nextIdx = levels.findIndex((l, idx) => idx > currentLevelIndex && isLevelUnlocked(l));
+  if (nextIdx >= 0) startGame(nextIdx);
 });
 document.getElementById('pause-btn').addEventListener('click', () => togglePause());
 

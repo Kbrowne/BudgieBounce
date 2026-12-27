@@ -46,6 +46,11 @@ const AudioEngine = {
     setTimeout(() => this.tone(460, 0.12, 'triangle', 0.1, 680), 120);
   },
   thud() { this.tone(110, 0.18, 'sawtooth', 0.14, 52); },
+  frameCreak() { this.tone(195, 0.06, 'triangle', 0.08, 128); },
+  frameSnap() {
+    this.tone(360, 0.06, 'square', 0.08, 150);
+    setTimeout(() => this.tone(215, 0.14, 'triangle', 0.09, 95), 40);
+  },
   hurt() {
     this.tone(280, 0.22, 'sawtooth', 0.14, 110);
   },
@@ -70,6 +75,11 @@ const AudioEngine = {
     this.tone(240, 0.11, 'sine', 0.13, 520);
     setTimeout(() => this.tone(420, 0.09, 'triangle', 0.1, 210), 45);
     setTimeout(() => this.tone(680, 0.08, 'sine', 0.08, 920), 90);
+  },
+  potCrash() {
+    this.tone(180, 0.12, 'sawtooth', 0.13, 72);
+    setTimeout(() => this.tone(420, 0.07, 'square', 0.08, 190), 30);
+    setTimeout(() => this.tone(140, 0.16, 'triangle', 0.11, 58), 65);
   },
   keyAppear() {
     [587, 740, 880, 1175].forEach((n, i) => {

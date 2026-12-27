@@ -1,7 +1,7 @@
 // =========================================================================
 // 6. DRAWING THE BLUE BUDGERIGAR
 // =========================================================================
-function drawBudgie(c, cx, cy, facing, state, wingPhase, runPhase, flying, santaHat = false) {
+function drawBudgie(c, cx, cy, facing, state, wingPhase, runPhase, flying, santaHat = false, lunarHat = false) {
   c.save();
   c.translate(cx, cy);
   c.scale(facing, 1);
@@ -175,6 +175,40 @@ function drawBudgie(c, cx, cy, facing, state, wingPhase, runPhase, flying, santa
     c.beginPath();
     c.arc(-12.5, -9.5, 3.6, 0, Math.PI * 2);
     c.fill();
+    c.stroke();
+    c.restore();
+  } else if (lunarHat) {
+    c.save();
+    c.translate(6.5, -19.5);
+    c.rotate(-0.14);
+    // Crimson silk cap dome
+    c.fillStyle = '#dc2626';
+    c.strokeStyle = '#7f1d1d';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(0, 1.5, 8.5, Math.PI, Math.PI * 2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // Gold embroidered rim band
+    c.fillStyle = '#facc15';
+    c.strokeStyle = '#a16207';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.roundRect(-9.2, -1.2, 18.4, 4, 2);
+    c.fill();
+    c.stroke();
+    // Golden crown bead on top & playful red silk tassel trailing back
+    c.fillStyle = '#fde047';
+    c.beginPath();
+    c.arc(0, -7.2, 2.6, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.strokeStyle = '#dc2626';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-2, -7);
+    c.quadraticCurveTo(-9, -8, -12, -2);
     c.stroke();
     c.restore();
   }

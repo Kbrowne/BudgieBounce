@@ -4,7 +4,8 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-const WORLD_W = 3840;
+const DEFAULT_WORLD_W = 3840;
+let WORLD_W = DEFAULT_WORLD_W;
 const WORLD_H = 920;
 const FLOOR_Y = 820;
 

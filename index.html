@@ -76,7 +76,7 @@
 
     <!-- Start Overlay -->
     <div id="start-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-[#2b2118]/55 backdrop-blur-xs">
-      <div class="bg-[#fff8e7] border-4 border-[#59330a] rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center shadow-2xl">
+      <div class="bg-[#fff8e7] border-4 border-[#59330a] rounded-3xl p-6 sm:p-8 max-w-xl w-full text-center shadow-2xl">
         <div class="flex justify-center mb-3">
           <canvas id="budgie-preview" width="130" height="90" class="w-[130px] h-[90px]"></canvas>
         </div>
@@ -117,10 +117,20 @@
             <span class="text-xs font-bold whitespace-nowrap">Kitchen</span>
             <span id="lvl3-stars" class="text-[10px] tracking-wider text-amber-700">☆☆☆☆☆</span>
           </button>
-          <button id="lvl4-btn" class="hidden level-select-btn w-[104px] h-[104px] p-2 rounded-2xl border-2 border-[#7f1d1d] bg-emerald-100 text-emerald-900 cursor-pointer flex flex-col items-center justify-center gap-1 leading-tight transition-all">
+          <button id="lvl4-btn" class="level-select-btn w-[104px] h-[104px] p-2 rounded-2xl border-2 border-[#59330a] bg-amber-100 text-[#59330a] cursor-pointer flex flex-col items-center justify-center gap-1 leading-tight transition-all">
+            <span class="h-10 flex items-center justify-center text-4xl leading-none">📕</span>
+            <span class="text-xs font-bold whitespace-nowrap">Study</span>
+            <span id="lvl4-stars" class="text-[10px] tracking-wider text-amber-700">☆☆☆☆☆</span>
+          </button>
+          <button id="lvl5-btn" class="hidden level-select-btn w-[104px] h-[104px] p-2 rounded-2xl border-2 border-[#7f1d1d] bg-emerald-100 text-emerald-900 cursor-pointer flex flex-col items-center justify-center gap-1 leading-tight transition-all">
             <span class="h-10 flex items-center justify-center text-4xl leading-none">🎄</span>
             <span class="text-xs font-bold whitespace-nowrap">Christmas</span>
-            <span id="lvl4-stars" class="text-[10px] tracking-wider text-amber-600">☆☆☆☆☆</span>
+            <span id="lvl5-stars" class="text-[10px] tracking-wider text-amber-600">☆☆☆☆☆</span>
+          </button>
+          <button id="lvl6-btn" class="hidden level-select-btn w-[104px] h-[104px] p-2 rounded-2xl border-2 border-[#b45309] bg-red-100 text-red-900 cursor-pointer flex flex-col items-center justify-center gap-1 leading-tight transition-all">
+            <span class="h-10 flex items-center justify-center text-4xl leading-none">🏮</span>
+            <span class="text-[11px] font-bold whitespace-nowrap">Lunar New Year</span>
+            <span id="lvl6-stars" class="text-[10px] tracking-wider text-amber-600">☆☆☆☆☆</span>
           </button>
         </div>
 

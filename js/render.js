@@ -11,6 +11,7 @@ function render() {
   ctx.translate(-game.camX + sx, -game.camY + sy);
 
   const isChristmas = levels[currentLevelIndex].id === 4;
+  const isLunar = levels[currentLevelIndex].id === 6;
 
   // 1. Rooms wallpaper & trim
   for (const r of rooms) {
@@ -65,6 +66,64 @@ function render() {
         ctx.restore();
       }
     }
+  } else if (isLunar) {
+    // 1c. Lunar New Year glowing red silk ceiling lanterns
+    for (let gx = 0; gx < WORLD_W; gx += 320) {
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(gx, 212);
+      ctx.quadraticCurveTo(gx + 160, 248, gx + 320, 212);
+      ctx.stroke();
+
+      for (const frac of [0.25, 0.5, 0.75]) {
+        const lx = gx + 320 * frac;
+        const baseY = (1 - frac) * (1 - frac) * 212 + 2 * (1 - frac) * frac * 248 + frac * frac * 212;
+        const sway = Math.sin(game.time * 2.2 + lx * 0.015) * 0.08;
+        ctx.save();
+        ctx.translate(lx, baseY);
+        ctx.rotate(sway);
+        // Warm lantern glow
+        const lGlow = ctx.createRadialGradient(0, 24, 4, 0, 24, 34);
+        lGlow.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
+        lGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = lGlow;
+        ctx.beginPath();
+        ctx.arc(0, 24, 34, 0, Math.PI * 2);
+        ctx.fill();
+        // Hanging string
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 10);
+        ctx.stroke();
+        // Red silk lantern body with gold ribs
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 15, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 7, 13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        // Gold caps & red silk tassel
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-7, 9, 14, 4);
+        ctx.fillRect(-7, 35, 14, 4);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 39);
+        ctx.lineTo(0, 52);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
   }
 
   // 2. Sunny (or Snowy Winter Night) Windows with Moving Pleated Blinds
@@ -116,6 +175,51 @@ function render() {
       ctx.beginPath();
       ctx.ellipse(w.x + w.w * 0.75, w.y + w.h, w.w * 0.4, 14, 0, Math.PI, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    } else if (isLunar) {
+      // Deep indigo Lunar New Year night sky with twinkling stars & animated fireworks!
+      const sky = ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
+      sky.addColorStop(0, '#14122e');
+      sky.addColorStop(1, '#312352');
+      ctx.fillStyle = sky;
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(w.x, w.y, w.w, w.h);
+      ctx.clip();
+      for (let s = 0; s < 12; s++) {
+        const sh1 = Math.abs(Math.sin((s + 1) * 81.3 + w.x * 0.17) * 43758.5453) % 1;
+        const sh2 = Math.abs(Math.sin((s + 1) * 163.7 + w.x * 0.23) * 29183.1234) % 1;
+        const sx = w.x + 10 + sh1 * Math.max(20, w.w - 20);
+        const sy = w.y + 10 + sh2 * Math.max(20, w.h * 0.55);
+        const tw = 0.35 + 0.65 * Math.sin(game.time * 3.2 + s * 1.9);
+        ctx.fillStyle = `rgba(254, 240, 138, ${tw})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Two periodic firework bursts per window
+      const fwConfigs = [
+        { fx: w.x + w.w * 0.32, fy: w.y + w.h * 0.34, col: '#facc15', offset: wi * 1.1 },
+        { fx: w.x + w.w * 0.68, fy: w.y + w.h * 0.28, col: '#fb7185', offset: wi * 1.1 + 1.4 }
+      ];
+      for (const fw of fwConfigs) {
+        const phase = (game.time * 0.55 + fw.offset) % 1;
+        const radius = phase * 34;
+        const alpha = phase < 0.7 ? (1 - phase * 0.8) : Math.max(0, (1 - phase) * 3.3);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = fw.col;
+        ctx.lineWidth = 2;
+        for (let r = 0; r < 10; r++) {
+          const ang = (r / 10) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(fw.fx + Math.cos(ang) * (radius * 0.45), fw.fy + Math.sin(ang) * (radius * 0.45));
+          ctx.lineTo(fw.fx + Math.cos(ang) * radius, fw.fy + Math.sin(ang) * radius);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       ctx.restore();
     } else {
       const sky = ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
@@ -265,16 +369,28 @@ function render() {
       ctx.arc(cordRightX, rail.y + rail.h / 2, 2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Centered clear/cream pull tab handle on the floating middle rail
+      // Centered pull tab handle on the floating middle rail
       const tabW = 24;
       const tabX = rail.x + rail.w / 2 - tabW / 2;
-      ctx.fillStyle = railTop;
+      ctx.fillStyle = rail.mode === 'drop' ? '#f5d796' : railTop;
       ctx.strokeStyle = railStroke;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(tabX, rail.y + rail.h - 2, tabW, 6, [0, 0, 4, 4]);
       ctx.fill();
       ctx.stroke();
+
+      // Subtle downward indicator on weight-drop blind tabs (while it can still sink)
+      if (rail.mode === 'drop' && rail.y < rail.maxY - 1) {
+        const cxTab = rail.x + rail.w / 2;
+        ctx.fillStyle = '#78572a';
+        ctx.beginPath();
+        ctx.moveTo(cxTab - 3.5, rail.y + rail.h - 0.5);
+        ctx.lineTo(cxTab + 3.5, rail.y + rail.h - 0.5);
+        ctx.lineTo(cxTab, rail.y + rail.h + 2.8);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -314,6 +430,8 @@ function render() {
       ctx.fillStyle = '#166534';
       ctx.beginPath();
       ctx.ellipse(pl.x - 18, pl.y - 60, 14, 18, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
       ctx.ellipse(pl.x + 18, pl.y - 60, 14, 18, 0.7, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#dc2626';
@@ -337,11 +455,44 @@ function render() {
       ctx.fill();
       ctx.fillStyle = '#fbbf24';
       ctx.fillRect(pl.x - 21, pl.y - 46, 42, 6);
+    } else if (isLunar) {
+      // Lucky potted kumquat tree with bright golden-orange tangerines!
+      ctx.fillStyle = '#5c341d';
+      ctx.fillRect(pl.x - 4, pl.y - 76, 8, 34);
+      ctx.fillStyle = '#15803d';
+      for (const [lx, ly, r] of [[0, -86, 22], [-16, -74, 16], [16, -74, 16], [-10, -98, 15], [10, -98, 15]]) {
+        ctx.beginPath();
+        ctx.arc(pl.x + lx, pl.y + ly, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Bright lucky kumquats
+      ctx.fillStyle = '#f97316';
+      for (const [kx, ky] of [[-14, -76], [0, -88], [15, -72], [-8, -98], [10, -96], [2, -72]]) {
+        ctx.beginPath();
+        ctx.arc(pl.x + kx, pl.y + ky, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Red glazed pot with gold trim
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(pl.x - 20, pl.y - 44);
+      ctx.lineTo(pl.x + 20, pl.y - 44);
+      ctx.lineTo(pl.x + 14, pl.y);
+      ctx.lineTo(pl.x - 14, pl.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(pl.x - 21, pl.y - 46, 42, 5);
+      ctx.fillRect(pl.x - 16, pl.y - 24, 32, 3);
     } else {
       ctx.fillStyle = '#4e8a5c';
       ctx.beginPath();
       ctx.ellipse(pl.x - 16, pl.y - 72, 10, 26, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
       ctx.ellipse(pl.x + 16, pl.y - 72, 10, 26, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
       ctx.ellipse(pl.x, pl.y - 84, 10, 28, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#c26d48';
@@ -357,7 +508,7 @@ function render() {
 
   // 4. Platforms & Furniture
   for (const p of platforms) {
-    drawPlatform(p, isChristmas);
+    drawPlatform(p, isChristmas, isLunar);
   }
 
   // 5. Golden Millet Perch Goal
@@ -502,7 +653,63 @@ function render() {
     ctx.restore();
   }
 
-  // 7b. Secret Golden Key (Kitchen Sink Puzzle Reward)
+  // 7a. Interactive Pushable Potted Plants (Bedroom Bureau Secret Key Puzzle)
+  for (const pp of pushablePlants) {
+    // Spilled dark potting soil next to a tipped pot on the floor
+    if (pp.tipped) {
+      const soilX = pp.x + pp.w / 2 + pp.fallDir * 22;
+      ctx.fillStyle = '#4a2e19';
+      ctx.beginPath();
+      ctx.ellipse(soilX, FLOOR_Y - 3, 20, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#6b4226';
+      ctx.beginPath();
+      ctx.ellipse(soilX + pp.fallDir * 6, FLOOR_Y - 2, 11, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(pp.x + pp.w / 2, pp.y + pp.h / 2);
+    ctx.rotate(pp.rot);
+    // Lush green leaves
+    ctx.fillStyle = '#4e8a5c';
+    ctx.beginPath();
+    ctx.ellipse(-9, -12, 6.5, 14, -0.48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(9, -12, 6.5, 14, 0.48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, -17, 6.5, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Terracotta pot with rim & sly lucky red ribbon hint
+    ctx.fillStyle = '#c26d48';
+    ctx.strokeStyle = '#7c3f23';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-13, -1);
+    ctx.lineTo(13, -1);
+    ctx.lineTo(9.5, 24);
+    ctx.lineTo(-9.5, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#d47c55';
+    ctx.beginPath();
+    ctx.roundRect(-15, -4, 30, 6, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    // Tiny lucky red-and-gold ribbon tied around pot
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-11.5, 8, 23, 4);
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(0, 10, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 7b. Secret Golden Key (Kitchen Sink / Bedroom Potted Plant Puzzle Reward)
   if (secretKey.active && !secretKey.collected) {
     const kBob = secretKey.vy === 0 ? Math.sin(game.time * 4.5) * 5 : 0;
     const kx = secretKey.x;
@@ -541,12 +748,26 @@ function render() {
     ctx.strokeRect(10, 3, 4, 6);
     ctx.fillRect(15, 3, 4, 8);
     ctx.strokeRect(15, 3, 4, 8);
-    // Tiny festive red bow on the key ring
+    // Festive red bow (Christmas) or crimson-gold knot tassel (Lunar New Year)
     ctx.fillStyle = '#dc2626';
     ctx.beginPath();
     ctx.ellipse(-10, -10, 5, 3, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.ellipse(-4, -10, 5, 3, 0.3, 0, Math.PI * 2);
     ctx.fill();
+    if (secretKey.unlockType === 'lunar') {
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-10, 9);
+      ctx.lineTo(-10, 20);
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(-10, 11, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -642,6 +863,29 @@ function render() {
       ctx.arc(16, -10, 4.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+    } else if (isLunar) {
+      // Cute red-and-gold Lunar New Year silk cap on enemies
+      const hs = e.isBoss ? 1.75 : 0.95;
+      ctx.save();
+      ctx.translate(0, -e.r * 0.85);
+      ctx.rotate(Math.sin(game.time * 5 + e.x * 0.04) * 0.1);
+      ctx.scale(hs, hs);
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 2, 12, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.roundRect(-13.5, -1, 27, 5, 2.5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -10.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -688,7 +932,8 @@ function render() {
       player.wingPhase,
       player.runPhase,
       player.flying,
-      isChristmas && player.hasSantaHat
+      isChristmas && player.hasSantaHat,
+      isLunar && player.hasLunarHat
     );
   }
 

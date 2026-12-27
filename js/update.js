@@ -9,10 +9,16 @@ function update(dt) {
 
   game.time += dt;
 
-  // Update moving pleated window blind middle rails
+  // Update pleated window blind middle rails (oscillating or weight-drop)
   for (const rail of blindRails) {
     rail.prevY = rail.y;
-    rail.y = rail.midY + Math.sin(game.time * rail.speed + rail.phase) * rail.amp;
+    if (rail.mode === 'drop') {
+      if (game.state === 'playing' && player.grounded && player.ridingRail === rail && rail.y < rail.maxY) {
+        rail.y = Math.min(rail.maxY, rail.y + rail.dropSpeed * dt);
+      }
+    } else {
+      rail.y = rail.midY + Math.sin(game.time * rail.speed + rail.phase) * rail.amp;
+    }
     rail.dy = rail.y - rail.prevY;
   }
 
@@ -37,6 +43,57 @@ function update(dt) {
   if (player.flapCooldown > 0) player.flapCooldown -= dt;
   if (player.cordCooldown > 0) player.cordCooldown -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
+
+  // Update unstable picture frames (shake warning -> fall -> rest on floor)
+  for (const p of platforms) {
+    if (p.type !== 'picture_frame') continue;
+    if (p.frameState === 'shaking') {
+      p.shakeTimer += dt;
+      const progress = Math.min(1, p.shakeTimer / p.shakeDuration);
+      const freq = 20 + progress * 14;
+      const ampX = 0.7 + progress * 1.8;
+      const ampY = 0.2 + progress * 0.6;
+      p.shakeOffsetX = Math.sin(p.shakeTimer * freq) * ampX;
+      p.shakeOffsetY = Math.cos(p.shakeTimer * freq * 1.3) * ampY;
+      p.rot = Math.sin(p.shakeTimer * (freq * 0.65)) * (0.012 + progress * 0.028);
+
+      p.rattleCooldown -= dt;
+      if (p.rattleCooldown <= 0) {
+        p.rattleCooldown = Math.max(0.14, 0.42 - progress * 0.26);
+        AudioEngine.frameCreak();
+        spawnParticles(p.baseX + p.w / 2, p.baseY - 8, 2, '#e2d6c0', 45, 2.5, 240);
+      }
+
+      if (p.shakeTimer >= p.shakeDuration) {
+        p.frameState = 'falling';
+        p.shakeOffsetX = 0;
+        p.shakeOffsetY = 0;
+        p.vy = 25;
+        p.vrot = p.tiltDir * 0.85;
+        AudioEngine.frameSnap();
+        spawnParticles(p.baseX + p.w / 2, p.baseY - 8, 8, '#e2d6c0', 95, 3.5, 240);
+      }
+    } else if (p.frameState === 'falling') {
+      p.vy = Math.min(760, p.vy + 1150 * dt);
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      if (Math.abs(p.rot) > 0.22) {
+        p.rot = Math.sign(p.rot) * 0.22;
+        p.vrot *= -0.4;
+      }
+      const targetY = p.landY || FLOOR_Y;
+      if (p.y + p.frameH >= targetY) {
+        p.y = targetY - p.frameH;
+        p.vy = 0;
+        p.vrot = 0;
+        p.rot = p.tiltDir * 0.07;
+        p.frameState = 'fallen';
+        AudioEngine.thud();
+        game.shake = Math.max(game.shake, 5);
+        spawnParticles(p.x + p.w / 2, targetY - 2, 12, '#d6c8b2', 120, 4.5, 200);
+      }
+    }
+  }
 
   const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   const pcxCheck = player.x + player.w / 2;
@@ -189,6 +246,7 @@ function update(dt) {
     player.ridingRail = null;
 
     for (const p of platforms) {
+      if (p.type === 'picture_frame' && (p.frameState === 'falling' || p.frameState === 'fallen')) continue;
       const overlapX = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
       if (!overlapX) continue;
       if (player.vy >= 0 && prevBottom <= p.y + 14 && player.y + player.h >= p.y) {
@@ -196,6 +254,13 @@ function update(dt) {
         player.y = p.y - player.h;
         player.vy = 0;
         player.grounded = true;
+        if (p.type === 'picture_frame' && p.frameState === 'hanging') {
+          p.frameState = 'shaking';
+          p.shakeTimer = 0;
+          p.rattleCooldown = 0.28;
+          AudioEngine.frameCreak();
+          spawnParticles(p.baseX + p.w / 2, p.baseY - 8, 4, '#e6dcc8', 55, 2.5, 220);
+        }
         if (player.flying && player.flightTimer < 2.2) {
           player.flying = false;
         }
@@ -325,6 +390,7 @@ function update(dt) {
     let supported = false;
     let landedPlatform = null;
     for (const p of platforms) {
+      if (p.type === 'picture_frame' && (p.frameState === 'falling' || p.frameState === 'fallen')) continue;
       const hx = l.x + l.w > p.x + 2 && l.x < p.x + p.w - 2;
       if (!hx) continue;
       if (l.vy >= 0 && prevLatchBottom <= p.y + 16 && l.y + l.h >= p.y) {
@@ -373,6 +439,7 @@ function update(dt) {
         spawnParticles(lcx, landedPlatform.y, 8, '#e0f2fe', 115, 3.5, 240, 'circle');
         if (!secretKey.active && !secretKey.collected) {
           secretKey.active = true;
+          secretKey.unlockType = 'christmas';
           secretKey.x = landedPlatform.x + landedPlatform.w / 2;
           secretKey.y = landedPlatform.y - 6;
           secretKey.baseY = landedPlatform.y - 66;
@@ -405,6 +472,80 @@ function update(dt) {
     }
   }
 
+  // Interactive Pushable Potted Plants (Bedroom Bureau Secret Key Puzzle!)
+  for (const pp of pushablePlants) {
+    if (pp.tipped) continue;
+
+    const overlapX = player.x + player.w > pp.x && player.x < pp.x + pp.w;
+    const overlapY = player.y + player.h > pp.y - 4 && player.y < pp.y + pp.h + 4;
+    if (overlapX && overlapY && Math.abs(player.vx) > 20) {
+      const pushDir = player.vx > 0 ? 1 : -1;
+      pp.vx = pushDir * Math.max(125, Math.abs(player.vx) * 0.88);
+      pp.fallDir = pushDir;
+      pp.x += pushDir * 2;
+    }
+
+    pp.x += pp.vx * dt;
+    if (pp.grounded) {
+      pp.vx *= Math.pow(0.06, dt);
+      if (Math.abs(pp.vx) < 8) pp.vx = 0;
+    } else {
+      pp.vy = Math.min(720, pp.vy + 1150 * dt);
+      pp.rot += pp.fallDir * 3.8 * dt;
+    }
+
+    const prevBottom = pp.y + pp.h;
+    pp.y += pp.vy * dt;
+
+    let supported = false;
+    let landedPlatform = null;
+    for (const p of platforms) {
+      if (p.type === 'picture_frame' && (p.frameState === 'falling' || p.frameState === 'fallen')) continue;
+      const hx = pp.x + pp.w > p.x + 2 && pp.x < p.x + p.w - 2;
+      if (!hx) continue;
+      if (pp.vy >= 0 && prevBottom <= p.y + 16 && pp.y + pp.h >= p.y) {
+        pp.y = p.y - pp.h;
+        pp.vy = 0;
+        pp.grounded = true;
+        supported = true;
+        landedPlatform = p;
+        break;
+      }
+    }
+    if (!supported) {
+      pp.grounded = false;
+      if (pp.y + pp.h > pp.homeY + 6) {
+        pp.fallen = true;
+      }
+    } else if (pp.fallen && landedPlatform && landedPlatform.y > pp.homeY + 20) {
+      // Pot crashed onto the floor -> tips over and spills out the Lunar New Year Secret Key!
+      pp.tipped = true;
+      pp.vx = 0;
+      pp.vy = 0;
+      pp.rot = pp.fallDir * (Math.PI / 2 - 0.14);
+      pp.y = landedPlatform.y - pp.w * 0.72;
+      AudioEngine.potCrash();
+      game.shake = Math.max(game.shake, 7);
+      const pcxPot = pp.x + pp.w / 2;
+      spawnParticles(pcxPot, landedPlatform.y - 8, 12, '#c26d48', 135, 4.5, 280, 'circle');
+      spawnParticles(pcxPot, landedPlatform.y - 8, 10, '#5c3a21', 110, 4, 260, 'circle');
+      spawnParticles(pcxPot, landedPlatform.y - 12, 8, '#4e8a5c', 120, 4.5, 190, 'circle');
+
+      if (!secretKey.active && !secretKey.collected) {
+        secretKey.active = true;
+        secretKey.unlockType = pp.unlocks || 'lunar';
+        secretKey.x = pcxPot + pp.fallDir * 24;
+        secretKey.y = landedPlatform.y - 12;
+        secretKey.baseY = landedPlatform.y - 72;
+        secretKey.vy = -275;
+        AudioEngine.keyAppear();
+        spawnParticles(secretKey.x, landedPlatform.y - 16, 18, '#ffd74a', 165, 5, 100, 'sparkle');
+        spawnParticles(secretKey.x, landedPlatform.y - 16, 10, '#dc2626', 145, 4.5, 110, 'sparkle');
+        showSecretToast('🪴 Crash! A Lunar New Year Secret Key tumbled out of the pot!');
+      }
+    }
+  }
+
   // Secret Key animation & pickup
   if (secretKey.active && !secretKey.collected) {
     if (secretKey.y > secretKey.baseY || secretKey.vy < 0) {
@@ -424,9 +565,14 @@ function update(dt) {
       game.score += 500;
       AudioEngine.keyCollect();
       spawnParticles(secretKey.x, kBobY, 16, '#ffd74a', 170, 5.5, 90, 'sparkle');
-      spawnParticles(secretKey.x, kBobY, 10, '#ef4444', 150, 4.5, 110, 'sparkle');
-      spawnParticles(secretKey.x, kBobY, 10, '#22c55e', 150, 4.5, 110, 'sparkle');
-      unlockChristmasLevel();
+      spawnParticles(secretKey.x, kBobY, 12, '#ef4444', 150, 4.5, 110, 'sparkle');
+      if (secretKey.unlockType === 'lunar') {
+        spawnParticles(secretKey.x, kBobY, 10, '#f59e0b', 150, 4.5, 110, 'sparkle');
+        unlockLunarLevel();
+      } else {
+        spawnParticles(secretKey.x, kBobY, 10, '#22c55e', 150, 4.5, 110, 'sparkle');
+        unlockChristmasLevel();
+      }
     }
   }
 
