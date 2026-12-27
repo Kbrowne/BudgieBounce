@@ -22,6 +22,7 @@ try {
   if (savedStars) levelBestStars = JSON.parse(savedStars) || {};
 } catch (_) {}
 let secretToastTimer = null;
+let endOverlayTimer = null;
 const goal = { x: 3635, y: 325, w: 54, h: 65, bellAngle: 0, bellVel: 0, bellRinging: false, bellUnlocked: false };
 
 function updateLevelStarBadges() {
@@ -411,6 +412,10 @@ function startGame(levelIdx = currentLevelIndex) {
   player.hasSantaHat = false;
   player.hasLunarHat = false;
 
+  if (endOverlayTimer) {
+    clearTimeout(endOverlayTimer);
+    endOverlayTimer = null;
+  }
   game.score = 0;
   game.milletCollected = 0;
   game.latchKill = false;
@@ -435,6 +440,7 @@ function startGame(levelIdx = currentLevelIndex) {
 function togglePause() {
   if (game.state === 'playing') {
     game.state = 'paused';
+    game.shake = 0;
     jumpJustPressed = false;
     document.getElementById('pause-overlay').classList.remove('hidden');
     document.getElementById('pause-btn').textContent = '▶️';
@@ -448,7 +454,12 @@ function togglePause() {
 }
 
 function returnToTitle() {
+  if (endOverlayTimer) {
+    clearTimeout(endOverlayTimer);
+    endOverlayTimer = null;
+  }
   game.state = 'title';
+  game.shake = 0;
   jumpJustPressed = false;
   document.getElementById('pause-overlay').classList.add('hidden');
   document.getElementById('instructions-overlay').classList.add('hidden');
@@ -464,14 +475,19 @@ function returnToTitle() {
 }
 
 function endGame(type) {
+  if (endOverlayTimer) {
+    clearTimeout(endOverlayTimer);
+    endOverlayTimer = null;
+  }
   game.state = type;
   const overlay = document.getElementById('end-overlay');
-  overlay.classList.remove('hidden');
   document.getElementById('fall-warning').classList.add('hidden');
   const nextBtn = document.getElementById('next-level-btn');
   const starsSection = document.getElementById('end-stars-section');
 
   if (type === 'win') {
+    game.shake = 0;
+    overlay.classList.remove('hidden');
     goal.bellRinging = true;
     goal.bellVel = 14;
     spawnParticles(goal.x + 56, goal.y + 42, 16, '#ffd74a', 170, 5, 90, 'sparkle');
@@ -551,6 +567,14 @@ function endGame(type) {
     document.getElementById('end-emoji').textContent = '🪶';
     document.getElementById('end-title').textContent = 'Oh no! Out of Hearts';
     document.getElementById('end-subtitle').textContent = 'Hold Jump to glide safely & stomp dust balls!';
+    // Let the brief hit shake (~0.35s) finish so the screen is completely still when the menu appears
+    endOverlayTimer = setTimeout(() => {
+      endOverlayTimer = null;
+      if (game.state === 'gameover') {
+        game.shake = 0;
+        overlay.classList.remove('hidden');
+      }
+    }, 380);
   }
   document.getElementById('end-millet').textContent = `${game.milletCollected}/${millets.length}`;
   document.getElementById('end-score').textContent = game.score;

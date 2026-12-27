@@ -31,9 +31,12 @@ function update(dt) {
   goal.bellAngle += goal.bellVel * dt;
 
   if (game.state === 'title') {
+    game.shake = 0;
     drawPreview();
     return;
   }
+
+  if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
 
   if (game.state !== 'playing') {
     updateParticles(dt);
@@ -43,7 +46,6 @@ function update(dt) {
   if (player.invuln > 0) player.invuln -= dt;
   if (player.flapCooldown > 0) player.flapCooldown -= dt;
   if (player.cordCooldown > 0) player.cordCooldown -= dt;
-  if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
 
   // Update unstable picture frames (shake warning -> fall -> rest on floor)
   for (const p of platforms) {
